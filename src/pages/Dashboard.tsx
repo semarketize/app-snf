@@ -2,31 +2,45 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Target, Instagram, Video, BarChart3, GraduationCap, Award, Star } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-
-const ACHIEVEMENTS = [
-  { name: "Backstage", minFollowers: 0, icon: "🎭", color: "from-gray-400 to-gray-600" },
-  { name: "Spotlight", minFollowers: 1000, icon: "💡", color: "from-yellow-400 to-yellow-600" },
-  { name: "Broadway", minFollowers: 5000, icon: "🎪", color: "from-pink-400 to-pink-600" },
-  { name: "Oscar", minFollowers: 10000, icon: "🏆", color: "from-purple-400 to-purple-600" },
-  { name: "Blockbuster", minFollowers: 50000, icon: "🎬", color: "from-blue-400 to-blue-600" },
-  { name: "Legend", minFollowers: 100000, icon: "⭐", color: "from-amber-400 to-amber-600" },
-];
+import { Target, Instagram, Video, BarChart3, GraduationCap } from "lucide-react";
+import { GamificationWidget } from "@/components/GamificationWidget";
+import { ChatAssistant } from "@/components/ChatAssistant";
+import { supabase } from "@/integrations/supabase/client";
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const [currentFollowers, setCurrentFollowers] = useState(1700); // This would come from the database
-  
-  const currentAchievement = ACHIEVEMENTS.reduce((prev, curr) => 
-    currentFollowers >= curr.minFollowers && curr.minFollowers > prev.minFollowers ? curr : prev
-  );
-  
-  const nextAchievement = ACHIEVEMENTS.find(a => a.minFollowers > currentFollowers);
-  const progressToNext = nextAchievement 
-    ? ((currentFollowers - currentAchievement.minFollowers) / (nextAchievement.minFollowers - currentAchievement.minFollowers)) * 100
-    : 100;
+  const [kpis, setKpis] = useState({
+    totalInvestido: 0,
+    totalSeguidores: 0,
+    totalVisitas: 0,
+  });
+
+  useEffect(() => {
+    loadKPIs();
+  }, [user]);
+
+  const loadKPIs = async () => {
+    if (!user) return;
+
+    const { data: campanhas } = await supabase
+      .from('fanometro')
+      .select('*')
+      .eq('user_id', user.id);
+
+    if (campanhas) {
+      const totalInvestido = campanhas.reduce((acc, camp) => acc + camp.investimento, 0);
+      const totalSeguidores = campanhas.reduce(
+        (acc, camp) => acc + (camp.seguidores_depois - camp.seguidores_antes),
+        0
+      );
+      const totalVisitas = campanhas.reduce(
+        (acc, camp) => acc + (camp.visitas_perfil_depois - camp.visitas_perfil_antes),
+        0
+      );
+
+      setKpis({ totalInvestido, totalSeguidores, totalVisitas });
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -44,7 +58,9 @@ export default function Dashboard() {
             <span className="text-2xl">💰</span>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-primary">R$ 0,00</div>
+            <div className="text-2xl font-bold text-primary">
+              R$ {kpis.totalInvestido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+            </div>
             <p className="text-xs text-muted-foreground">Total de investimento</p>
           </CardContent>
         </Card>
@@ -55,7 +71,7 @@ export default function Dashboard() {
             <span className="text-2xl">👥</span>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-secondary">+0</div>
+            <div className="text-2xl font-bold text-secondary">+{kpis.totalSeguidores.toLocaleString('pt-BR')}</div>
             <p className="text-xs text-muted-foreground">Total ganhos</p>
           </CardContent>
         </Card>
@@ -66,7 +82,7 @@ export default function Dashboard() {
             <span className="text-2xl">👁️</span>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-success">+0</div>
+            <div className="text-2xl font-bold text-success">+{kpis.totalVisitas.toLocaleString('pt-BR')}</div>
             <p className="text-xs text-muted-foreground">Total ganhos</p>
           </CardContent>
         </Card>
@@ -174,51 +190,12 @@ export default function Dashboard() {
 
         {/* Gamification Sidebar */}
         <div>
-          <Card className="sticky top-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-gamification" />
-                Sua Evolução
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Achievement Badge */}
-              <div className="flex flex-col items-center text-center">
-                <div className={`w-24 h-24 rounded-full bg-gradient-to-br ${currentAchievement.color} flex items-center justify-center text-4xl mb-3 shadow-lg`}>
-                  {currentAchievement.icon}
-                </div>
-                <Badge variant="secondary" className="mb-2">{currentAchievement.name}</Badge>
-                <p className="text-sm text-muted-foreground">Conquista Atual</p>
-              </div>
-
-              {/* Follower Count */}
-              <div className="text-center">
-                <div className="text-3xl font-bold text-primary mb-1">{currentFollowers.toLocaleString()}</div>
-                <p className="text-sm text-muted-foreground">Seguidores Atuais</p>
-              </div>
-
-              {/* Progress to Next */}
-              {nextAchievement && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-muted-foreground">Próxima conquista</span>
-                    <span className="font-medium">{nextAchievement.name}</span>
-                  </div>
-                  <Progress value={progressToNext} className="h-2" />
-                  <p className="text-xs text-muted-foreground text-center">
-                    Faltam {(nextAchievement.minFollowers - currentFollowers).toLocaleString()} seguidores
-                  </p>
-                </div>
-              )}
-
-              <Button variant="outline" className="w-full" size="sm">
-                <Star className="w-4 h-4 mr-2" />
-                Ver próximas conquistas
-              </Button>
-            </CardContent>
-          </Card>
+          <GamificationWidget />
         </div>
       </div>
+
+      {/* Chat Assistant */}
+      <ChatAssistant />
     </div>
   );
 }

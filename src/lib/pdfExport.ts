@@ -1,0 +1,236 @@
+// Utility functions for PDF export
+// Note: This is a simplified implementation. For production, consider using libraries like jsPDF or pdfmake
+
+export const exportToPDF = async (title: string, content: string, filename: string) => {
+  try {
+    // Create a simple HTML structure for PDF
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <title>${title}</title>
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              line-height: 1.6;
+              color: #333;
+              max-width: 800px;
+              margin: 0 auto;
+              padding: 20px;
+            }
+            h1 {
+              color: #2253dd;
+              border-bottom: 3px solid #2253dd;
+              padding-bottom: 10px;
+            }
+            h2 {
+              color: #3b82f6;
+              margin-top: 30px;
+            }
+            h3 {
+              color: #1d4ed8;
+            }
+            .section {
+              margin-bottom: 20px;
+              padding: 15px;
+              background: #f9fafb;
+              border-left: 4px solid #2253dd;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin: 15px 0;
+            }
+            th, td {
+              padding: 10px;
+              border: 1px solid #ddd;
+              text-align: left;
+            }
+            th {
+              background: #2253dd;
+              color: white;
+            }
+            .footer {
+              margin-top: 50px;
+              padding-top: 20px;
+              border-top: 2px solid #e5e7eb;
+              text-align: center;
+              color: #6b7280;
+              font-size: 12px;
+            }
+          </style>
+        </head>
+        <body>
+          <h1>${title}</h1>
+          ${content}
+          <div class="footer">
+            <p>Gerado por Seu Negócio Famoso</p>
+            <p>Data: ${new Date().toLocaleDateString('pt-BR')}</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    // Create a blob and download
+    const blob = new Blob([htmlContent], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${filename}.html`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    return true;
+  } catch (error) {
+    console.error('Erro ao exportar PDF:', error);
+    return false;
+  }
+};
+
+export const formatPlanoMarketingForPDF = (plano: any): string => {
+  const analise = plano.analise_gerada;
+  
+  let content = `
+    <div class="section">
+      <h2>Informações da Empresa</h2>
+      <p><strong>Nome:</strong> ${plano.nome_empresa}</p>
+      <p><strong>Tipo de Negócio:</strong> ${plano.tipo_negocio}</p>
+      <p><strong>Região:</strong> ${plano.regiao_atendimento}</p>
+      <p><strong>Porte:</strong> ${plano.porte_empresa}</p>
+    </div>
+  `;
+
+  if (analise.resumo_publico_alvo) {
+    content += `
+      <div class="section">
+        <h2>Resumo do Público-Alvo</h2>
+        <p>${analise.resumo_publico_alvo}</p>
+      </div>
+    `;
+  }
+
+  if (analise.buyer_personas && analise.buyer_personas.length > 0) {
+    content += `<div class="section"><h2>Buyer Personas</h2>`;
+    analise.buyer_personas.forEach((persona: any) => {
+      content += `
+        <h3>${persona.nome}</h3>
+        <p><strong>Idade:</strong> ${persona.idade} anos</p>
+        <p><strong>Ocupação:</strong> ${persona.ocupacao}</p>
+        <p><strong>Objetivos:</strong> ${persona.objetivos}</p>
+        <p><strong>Desafios:</strong> ${persona.desafios}</p>
+        <p><strong>Como Podemos Ajudar:</strong> ${persona.como_ajudamos}</p>
+      `;
+    });
+    content += `</div>`;
+  }
+
+  if (analise.matriz_swot) {
+    content += `
+      <div class="section">
+        <h2>Análise SWOT</h2>
+        <h3>Forças</h3>
+        <ul>${analise.matriz_swot.forcas.map((f: string) => `<li>${f}</li>`).join('')}</ul>
+        <h3>Fraquezas</h3>
+        <ul>${analise.matriz_swot.fraquezas.map((f: string) => `<li>${f}</li>`).join('')}</ul>
+        <h3>Oportunidades</h3>
+        <ul>${analise.matriz_swot.oportunidades.map((o: string) => `<li>${o}</li>`).join('')}</ul>
+        <h3>Ameaças</h3>
+        <ul>${analise.matriz_swot.ameacas.map((a: string) => `<li>${a}</li>`).join('')}</ul>
+      </div>
+    `;
+  }
+
+  if (analise.mix_marketing) {
+    content += `
+      <div class="section">
+        <h2>Mix de Marketing (4Ps)</h2>
+        <h3>Produto</h3>
+        <p>${analise.mix_marketing.produto}</p>
+        <h3>Preço</h3>
+        <p>${analise.mix_marketing.preco}</p>
+        <h3>Praça</h3>
+        <p>${analise.mix_marketing.praca}</p>
+        <h3>Promoção</h3>
+        <p>${analise.mix_marketing.promocao}</p>
+      </div>
+    `;
+  }
+
+  return content;
+};
+
+export const formatAvaliacaoInstagramForPDF = (avaliacao: any): string => {
+  const scores = avaliacao.scores;
+  const extracted = avaliacao.extracted_data;
+  
+  return `
+    <div class="section">
+      <h2>Perfil Analisado</h2>
+      <p><strong>Usuário:</strong> @${avaliacao.perfil_instagram}</p>
+      <p><strong>Data da Análise:</strong> ${new Date(avaliacao.created_at).toLocaleDateString('pt-BR')}</p>
+    </div>
+
+    <div class="section">
+      <h2>Nota Geral: ${scores.nota_geral}/10</h2>
+      <p><strong>Status:</strong> ${scores.status}</p>
+    </div>
+
+    <div class="section">
+      <h2>Análise Detalhada</h2>
+      ${Object.entries(scores.criterios).map(([key, value]: [string, any]) => `
+        <h3>${value.nome}</h3>
+        <p><strong>Nota:</strong> ${value.score}/5</p>
+        <p><strong>Status:</strong> ${value.status}</p>
+        <p><strong>Diagnóstico:</strong> ${value.diagnostico}</p>
+        <p><strong>Sugestões:</strong> ${value.sugestoes}</p>
+      `).join('')}
+    </div>
+
+    <div class="section">
+      <h2>Próximos Passos Prioritários</h2>
+      <ol>
+        ${scores.proximos_passos.map((passo: string) => `<li>${passo}</li>`).join('')}
+      </ol>
+    </div>
+  `;
+};
+
+export const formatRoteiroVSEForPDF = (roteiro: any): string => {
+  return `
+    <div class="section">
+      <h2>${roteiro.titulo_impactante}</h2>
+      <p><strong>Duração Estimada:</strong> ${roteiro.duracao_estimada}</p>
+      <p><strong>Tipo:</strong> ${roteiro.tipo_campanha?.toUpperCase()}</p>
+    </div>
+
+    <div class="section">
+      <h2>Roteiro Detalhado</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Cena</th>
+            <th>Narração/Legenda</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${roteiro.roteiro_detalhado.map((cena: any, index: number) => `
+            <tr>
+              <td><strong>Cena ${index + 1}</strong><br>${cena.cena}</td>
+              <td>${cena.narracao}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    ${roteiro.observacoes_edicao ? `
+      <div class="section">
+        <h2>Observações de Edição</h2>
+        <p>${roteiro.observacoes_edicao}</p>
+      </div>
+    ` : ''}
+  `;
+};

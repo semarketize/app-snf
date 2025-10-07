@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,9 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles, Download, Edit, Save, X } from "lucide-react";
+import { Loader2, Sparkles, Download, Edit, Save, X, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { exportToPDF, formatPlanoMarketingForPDF } from "@/lib/pdfExport";
 
 interface FormData {
   nome_empresa: string;
@@ -31,6 +32,7 @@ export default function PlanoMarketing() {
   const [analise, setAnalise] = useState<any>(null);
   const [editMode, setEditMode] = useState(false);
   const [planosSalvos, setPlanosSalvos] = useState<any[]>([]);
+  const [currentPlanoId, setCurrentPlanoId] = useState<string | null>(null);
   const [formData, setFormData] = useState<FormData>({
     nome_empresa: "",
     tipo_negocio: "",
@@ -43,6 +45,10 @@ export default function PlanoMarketing() {
     porte_empresa: "",
     descricao_negocio: "",
   });
+
+  useEffect(() => {
+    loadPlanosSalvos();
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
