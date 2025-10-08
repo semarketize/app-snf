@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Plus, TrendingUp, Users, Eye, DollarSign, Trash2, Edit } from "lucide-react";
+import { Loader2, Plus, TrendingUp, Users, Eye, DollarSign, Trash2, Edit, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { exportToCSV, formatFanometroForCSV } from "@/lib/csvExport";
 
 interface CampanhaData {
   id?: string;
@@ -212,26 +213,31 @@ export default function Fanometro() {
           <h1 className="text-3xl font-bold">Fãdômetro</h1>
           <p className="text-muted-foreground">Analise a performance das suas campanhas de VSE</p>
         </div>
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogTrigger asChild>
-            <Button onClick={() => { setEditingId(null); setFormData({
-              nome_campanha: "",
-              link_vse: "",
-              data_inicio: "",
-              data_termino: "",
-              investimento: 0,
-              visitas_perfil_antes: 0,
-              visitas_perfil_depois: 0,
-              seguidores_antes: 0,
-              seguidores_depois: 0,
-              alcance: 0,
-              impressoes_totais: 0,
-              visualizacoes_video: 0,
-            }); }}>
-              <Plus className="mr-2 h-4 w-4" />
-              Nova Campanha
-            </Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => formatFanometroForCSV(campanhas)} disabled={campanhas.length === 0}>
+            <Download className="mr-2 h-4 w-4" />
+            Exportar CSV
+          </Button>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button onClick={() => { setEditingId(null); setFormData({
+                nome_campanha: "",
+                link_vse: "",
+                data_inicio: "",
+                data_termino: "",
+                investimento: 0,
+                visitas_perfil_antes: 0,
+                visitas_perfil_depois: 0,
+                seguidores_antes: 0,
+                seguidores_depois: 0,
+                alcance: 0,
+                impressoes_totais: 0,
+                visualizacoes_video: 0,
+              }); }}>
+                <Plus className="mr-2 h-4 w-4" />
+                Nova Campanha
+              </Button>
+            </DialogTrigger>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{editingId ? "Editar Campanha" : "Nova Campanha"}</DialogTitle>
@@ -364,6 +370,7 @@ export default function Fanometro() {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

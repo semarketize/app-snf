@@ -90,8 +90,11 @@ export const exportToPDF = async (title: string, content: string, filename: stri
   }
 };
 
-export const formatPlanoMarketingForPDF = (plano: any): string => {
-  const analise = plano.analise_gerada;
+export const formatPlanoMarketingForPDF = (nomeEmpresa: string, formData: any, analise: any) => {
+  const title = `Plano de Marketing - ${nomeEmpresa}`;
+  const filename = `plano-marketing-${nomeEmpresa.replace(/\s/g, '-').toLowerCase()}`;
+  
+  const plano = formData;
   
   let content = `
     <div class="section">
@@ -159,51 +162,87 @@ export const formatPlanoMarketingForPDF = (plano: any): string => {
     `;
   }
 
-  return content;
+  exportToPDF(title, content, filename);
 };
 
-export const formatAvaliacaoInstagramForPDF = (avaliacao: any): string => {
-  const scores = avaliacao.scores;
-  const extracted = avaliacao.extracted_data;
+export const formatAvaliacaoInstagramForPDF = (perfil: string, extracted: any, scores: any) => {
+  const title = `Avaliação Instagram - @${perfil}`;
+  const filename = `avaliacao-${perfil.replace('@', '')}`;
   
-  return `
+  const getStatusText = (nota: number) => {
+    if (nota >= 8) return "Excelente";
+    if (nota >= 6) return "Bom";
+    if (nota >= 4) return "Regular";
+    return "Precisa Melhorar";
+  };
+
+  const content = `
     <div class="section">
       <h2>Perfil Analisado</h2>
-      <p><strong>Usuário:</strong> @${avaliacao.perfil_instagram}</p>
-      <p><strong>Data da Análise:</strong> ${new Date(avaliacao.created_at).toLocaleDateString('pt-BR')}</p>
+      <p><strong>Usuário:</strong> @${perfil}</p>
+      <p><strong>Seguidores:</strong> ${extracted.num_seguidores.toLocaleString()}</p>
+      <p><strong>Data da Análise:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
     </div>
 
     <div class="section">
       <h2>Nota Geral: ${scores.nota_geral}/10</h2>
-      <p><strong>Status:</strong> ${scores.status}</p>
+      <p><strong>Status:</strong> ${getStatusText(scores.nota_geral)}</p>
     </div>
 
     <div class="section">
       <h2>Análise Detalhada</h2>
-      ${Object.entries(scores.criterios).map(([key, value]: [string, any]) => `
-        <h3>${value.nome}</h3>
-        <p><strong>Nota:</strong> ${value.score}/5</p>
-        <p><strong>Status:</strong> ${value.status}</p>
-        <p><strong>Diagnóstico:</strong> ${value.diagnostico}</p>
-        <p><strong>Sugestões:</strong> ${value.sugestoes}</p>
-      `).join('')}
-    </div>
-
-    <div class="section">
-      <h2>Próximos Passos Prioritários</h2>
-      <ol>
-        ${scores.proximos_passos.map((passo: string) => `<li>${passo}</li>`).join('')}
-      </ol>
+      <table>
+        <tr>
+          <th>Critério</th>
+          <th>Pontuação</th>
+          <th>Detalhes</th>
+        </tr>
+        <tr>
+          <td>Foto de Perfil</td>
+          <td>${scores.foto_perfil}/5</td>
+          <td>${extracted.foto_perfil_avaliacao}</td>
+        </tr>
+        <tr>
+          <td>Nome de Usuário</td>
+          <td>${scores.nome_usuario}/5</td>
+          <td>@${extracted.nome_usuario}</td>
+        </tr>
+        <tr>
+          <td>Biografia</td>
+          <td>${scores.biografia}/5</td>
+          <td>${extracted.biografia_texto || 'Sem biografia'}</td>
+        </tr>
+        <tr>
+          <td>Seguidores</td>
+          <td>${scores.seguidores}/5</td>
+          <td>${extracted.num_seguidores.toLocaleString()} seguidores</td>
+        </tr>
+        <tr>
+          <td>Destaques</td>
+          <td>${scores.destaques}/5</td>
+          <td>${extracted.tem_destaques ? 'Possui destaques' : 'Sem destaques'}</td>
+        </tr>
+        <tr>
+          <td>Contato na Bio</td>
+          <td>${scores.contato}/5</td>
+          <td>${extracted.tem_contato_visivel ? 'Contato visível' : 'Sem contato visível'}</td>
+        </tr>
+      </table>
     </div>
   `;
+
+  exportToPDF(title, content, filename);
 };
 
-export const formatRoteiroVSEForPDF = (roteiro: any): string => {
-  return `
+export const formatRoteiroVSEForPDF = (roteiro: any) => {
+  const title = roteiro.titulo_impactante;
+  const filename = `roteiro-vse-${roteiro.titulo_impactante.replace(/\s/g, '-').toLowerCase()}`;
+  
+  const content = `
     <div class="section">
       <h2>${roteiro.titulo_impactante}</h2>
       <p><strong>Duração Estimada:</strong> ${roteiro.duracao_estimada}</p>
-      <p><strong>Tipo:</strong> ${roteiro.tipo_campanha?.toUpperCase()}</p>
+      <p><strong>Tipo:</strong> VSE</p>
     </div>
 
     <div class="section">
@@ -212,13 +251,15 @@ export const formatRoteiroVSEForPDF = (roteiro: any): string => {
         <thead>
           <tr>
             <th>Cena</th>
+            <th>Descrição Visual</th>
             <th>Narração/Legenda</th>
           </tr>
         </thead>
         <tbody>
-          ${roteiro.roteiro_detalhado.map((cena: any, index: number) => `
+          ${roteiro.roteiro_detalhado?.map((cena: any, index: number) => `
             <tr>
-              <td><strong>Cena ${index + 1}</strong><br>${cena.cena}</td>
+              <td><strong>Cena ${index + 1}</strong></td>
+              <td>${cena.cena}</td>
               <td>${cena.narracao}</td>
             </tr>
           `).join('')}
@@ -233,4 +274,6 @@ export const formatRoteiroVSEForPDF = (roteiro: any): string => {
       </div>
     ` : ''}
   `;
+
+  exportToPDF(title, content, filename);
 };

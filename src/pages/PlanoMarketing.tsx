@@ -274,7 +274,7 @@ export default function PlanoMarketing() {
                   <Save className="mr-2 h-4 w-4" />
                   Salvar Plano
                 </Button>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => formatPlanoMarketingForPDF(formData.nome_empresa, formData, analise)}>
                   <Download className="mr-2 h-4 w-4" />
                   Exportar PDF
                 </Button>

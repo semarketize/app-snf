@@ -10,6 +10,7 @@ import { Loader2, Sparkles, Download, Save, Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { exportToPDF, formatRoteiroVSEForPDF } from "@/lib/pdfExport";
 
 export default function GeradorCampanha() {
   const { user } = useAuth();
@@ -244,7 +245,7 @@ export default function GeradorCampanha() {
                   <Save className="mr-2 h-4 w-4" />
                   Salvar
                 </Button>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => formatRoteiroVSEForPDF(editedRoteiro)}>
                   <Download className="mr-2 h-4 w-4" />
                   PDF
                 </Button>

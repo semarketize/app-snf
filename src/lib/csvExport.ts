@@ -1,6 +1,6 @@
 // Utility functions for CSV export
 
-export const exportToCSV = (data: any[], filename: string, headers?: string[]) => {
+export const exportToCSV = (data: any[], filename: string = 'export', headers?: string[]) => {
   try {
     if (data.length === 0) {
       throw new Error('Nenhum dado para exportar');
@@ -48,7 +48,7 @@ export const exportToCSV = (data: any[], filename: string, headers?: string[]) =
 };
 
 export const formatFanometroForCSV = (campanhas: any[]) => {
-  return campanhas.map((camp) => ({
+  const data = campanhas.map((camp) => ({
     'Nome da Campanha': camp.nome_campanha,
     'Data Início': new Date(camp.data_inicio).toLocaleDateString('pt-BR'),
     'Data Término': camp.data_termino ? new Date(camp.data_termino).toLocaleDateString('pt-BR') : 'Em andamento',
@@ -67,4 +67,6 @@ export const formatFanometroForCSV = (campanhas: any[]) => {
     'CPM': camp.cpm ? `R$ ${camp.cpm.toFixed(2)}` : '-',
     'Link VSE': camp.link_vse || '-',
   }));
+
+  exportToCSV(data, 'fanometro-campanhas');
 };

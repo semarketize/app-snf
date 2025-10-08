@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Upload, Star, Download, CheckCircle, AlertCircle, XCircle } from "lucide-react";
+import { Loader2, Upload, Star, Download, CheckCircle, AlertCircle, XCircle, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
+import { exportToPDF, formatAvaliacaoInstagramForPDF } from "@/lib/pdfExport";
 
 interface ExtractedData {
   nome_usuario: string;
@@ -34,6 +37,12 @@ export default function AvaliadorInstagram() {
   const [imagePreview, setImagePreview] = useState<string>("");
   const [extractedData, setExtractedData] = useState<ExtractedData | null>(null);
   const [scores, setScores] = useState<Scores | null>(null);
+  const [historico, setHistorico] = useState<any[]>([]);
+  const [perfilInstagram, setPerfilInstagram] = useState("");
+
+  useEffect(() => {
+    loadHistorico();
+  }, [user]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -64,8 +73,29 @@ export default function AvaliadorInstagram() {
     return scores;
   };
 
+  const loadHistorico = async () => {
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from('avaliacao_instagram')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      setHistorico(data);
+    }
+  };
+
   const handleAnalyze = async () => {
-    if (!imageFile || !user) return;
+    if (!imageFile || !user || !perfilInstagram) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Adicione uma imagem e o @ do perfil.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setLoading(true);
 
@@ -86,10 +116,20 @@ export default function AvaliadorInstagram() {
         setExtractedData(extracted);
         setScores(calculatedScores);
 
+        // Salvar no histórico
+        await supabase.from('avaliacao_instagram').insert([{
+          user_id: user.id,
+          perfil_instagram: perfilInstagram,
+          screenshot_url: base64Image,
+          extracted_data: extracted as any,
+          scores: calculatedScores as any,
+        }]);
+
         toast({
           title: "Análise concluída!",
           description: "Seu perfil foi analisado com sucesso.",
         });
+        loadHistorico();
       };
 
       reader.readAsDataURL(imageFile);
@@ -101,6 +141,29 @@ export default function AvaliadorInstagram() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Tem certeza que deseja excluir esta avaliação?")) return;
+
+    const { error } = await supabase
+      .from('avaliacao_instagram')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      toast({
+        title: "Erro ao excluir",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Avaliação excluída",
+        description: "A avaliação foi removida com sucesso.",
+      });
+      loadHistorico();
     }
   };
 
@@ -136,6 +199,16 @@ export default function AvaliadorInstagram() {
           <CardDescription>Faça upload de uma captura de tela do perfil do Instagram</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div>
+            <Label htmlFor="perfil">Perfil do Instagram</Label>
+            <Input
+              id="perfil"
+              placeholder="@seuperfil"
+              value={perfilInstagram}
+              onChange={(e) => setPerfilInstagram(e.target.value)}
+            />
+          </div>
+
           <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
             <input
               type="file"
@@ -158,7 +231,7 @@ export default function AvaliadorInstagram() {
 
           <Button 
             onClick={handleAnalyze} 
-            disabled={!imageFile || loading} 
+            disabled={!imageFile || loading || !perfilInstagram} 
             className="w-full"
           >
             {loading ? (
@@ -293,10 +366,55 @@ export default function AvaliadorInstagram() {
                 </div>
               </div>
 
-              <Button className="w-full" variant="outline">
+              <Button 
+                className="w-full" 
+                variant="outline"
+                onClick={() => extractedData && formatAvaliacaoInstagramForPDF(perfilInstagram, extractedData, scores!)}
+              >
                 <Download className="mr-2 h-4 w-4" />
                 Exportar Análise em PDF
               </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Histórico de Avaliações</CardTitle>
+              <CardDescription>Avaliações salvas anteriormente</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {historico.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">Nenhuma avaliação salva ainda.</p>
+              ) : (
+                <div className="space-y-3">
+                  {historico.map((av) => (
+                    <Card key={av.id}>
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <h4 className="font-semibold">@{av.perfil_instagram}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              Nota: {av.scores.nota_geral}/10 | {new Date(av.created_at).toLocaleDateString('pt-BR')}
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => formatAvaliacaoInstagramForPDF(av.perfil_instagram, av.extracted_data, av.scores)}
+                            >
+                              <Download className="h-4 w-4" />
+                            </Button>
+                            <Button size="sm" variant="destructive" onClick={() => handleDelete(av.id)}>
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </>
