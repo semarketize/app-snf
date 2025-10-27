@@ -34,58 +34,54 @@ export default function Dashboard() {
       });
     }
   };
-  return <div className="space-y-6">
-      {/* Welcome */}
-      <div>
-        <h1 className="font-bold text-5xl">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
-        
-      </div>
-
-      {/* KPIs */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Valor Investido</CardTitle>
-            <span className="text-2xl">💰</span>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-primary">
-              R$ {kpis.totalInvestido.toLocaleString('pt-BR', {
-              minimumFractionDigits: 2
-            })}
-            </div>
-            <p className="text-xs text-muted-foreground">Total de investimento</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Seguidores</CardTitle>
-            <span className="text-2xl">👥</span>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-secondary">+{kpis.totalSeguidores.toLocaleString('pt-BR')}</div>
-            <p className="text-xs text-muted-foreground">Total ganhos</p>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Visitas ao Perfil</CardTitle>
-            <span className="text-2xl">👁️</span>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-success">+{kpis.totalVisitas.toLocaleString('pt-BR')}</div>
-            <p className="text-xs text-muted-foreground">Total ganhos</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
+  return <div className="pt-4 sm:pt-6 lg:pt-8 max-w-7xl mx-auto">
+      <div className="xl:grid xl:grid-cols-[1fr_320px] xl:gap-8">
         {/* Main content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Journey Start */}
-          
+        <div className="space-y-6">
+          {/* Welcome */}
+          <div>
+            <h1 className="font-bold text-5xl">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
+          </div>
+
+          {/* KPIs */}
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Valor Investido</CardTitle>
+                <span className="text-2xl">💰</span>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-primary">
+                  R$ {kpis.totalInvestido.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
+                </div>
+                <p className="text-xs text-muted-foreground">Total de investimento</p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Seguidores</CardTitle>
+                <span className="text-2xl">👥</span>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-secondary">+{kpis.totalSeguidores.toLocaleString('pt-BR')}</div>
+                <p className="text-xs text-muted-foreground">Total ganhos</p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Visitas ao Perfil</CardTitle>
+                <span className="text-2xl">👁️</span>
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold text-success">+{kpis.totalVisitas.toLocaleString('pt-BR')}</div>
+                <p className="text-xs text-muted-foreground">Total ganhos</p>
+              </CardContent>
+            </Card>
+          </div>
 
           {/* Quick Access Tools */}
           <div>
@@ -154,7 +150,7 @@ export default function Dashboard() {
         </div>
 
         {/* Gamification Sidebar */}
-        <div>
+        <div className="mt-6 xl:mt-0">
           <GamificationWidget />
         </div>
       </div>
