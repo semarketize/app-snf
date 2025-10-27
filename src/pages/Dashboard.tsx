@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Target, Instagram, Video, BarChart3, GraduationCap, DollarSign, Users, Eye, Filter, Calendar as CalendarIcon, ExternalLink } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Target, Instagram, Video, BarChart3, GraduationCap, DollarSign, Users, Eye, Filter, Calendar as CalendarIcon, ExternalLink, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
 import { GamificationWidget } from "@/components/GamificationWidget";
 import { ChatAssistant } from "@/components/ChatAssistant";
 import { supabase } from "@/integrations/supabase/client";
@@ -271,46 +273,91 @@ export default function Dashboard() {
           {/* Quick Access Tools */}
           <div>
             <h2 className="font-bold mb-4 text-2xl">🚀 Acesso Rápido</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Card className="hover:shadow-md transition-shadow cursor-pointer group" onClick={() => window.location.href = "/plano-marketing"}>
-                <CardHeader>
-                  <div className="w-12 h-12 rounded-lg bg-gradient-primary flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    <Target className="w-6 h-6 text-white" />
-                  </div>
-                  <CardTitle className="text-lg">Plano de Marketing</CardTitle>
-                  <CardDescription>Análise completa de mercado e estratégias</CardDescription>
-                </CardHeader>
-              </Card>
+            
+            {/* Mobile Version - Vertical List */}
+            <div className="flex flex-col gap-3 sm:hidden">
+              {[
+                { icon: Target, title: "Plano de Marketing", description: "Análise completa de mercado", link: "/plano-marketing", color: "text-blue-600" },
+                { icon: Video, title: "Gerador de Campanha", description: "Roteiros VSE personalizados", link: "/gerador-campanha", color: "text-red-600" },
+                { icon: Instagram, title: "Avaliador de Instagram", description: "Diagnóstico rápido do seu perfil", link: "/avaliador-instagram", color: "text-pink-600" },
+                { icon: BarChart3, title: "Fãdômetro", description: "Acompanhe seus resultados", link: "/fanometro", color: "text-purple-600" }
+              ].map((ferramenta, index) => (
+                <Card 
+                  key={index}
+                  className="hover:bg-gray-50/80 hover:shadow-md transition-all duration-300 cursor-pointer group border-gray-200"
+                  onClick={() => window.location.href = ferramenta.link}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-4">
+                      <div className="p-2 rounded-lg bg-gray-100 group-hover:bg-gray-200 transition-colors duration-300">
+                        <ferramenta.icon className={`w-5 h-5 ${ferramenta.color}`} />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-medium text-gray-800 mb-0.5">{ferramenta.title}</h4>
+                        <p className="text-sm text-gray-600">{ferramenta.description}</p>
+                      </div>
+                      <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-[#2253dd] group-hover:translate-x-1 transition-all duration-300" />
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
 
-              <Card className="hover:shadow-md transition-shadow cursor-pointer group" onClick={() => window.location.href = "/gerador-campanha"}>
-                <CardHeader>
-                  <div className="w-12 h-12 rounded-lg bg-gradient-primary flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    <Video className="w-6 h-6 text-white" />
-                  </div>
-                  <CardTitle className="text-lg">Gerador de Campanha</CardTitle>
-                  <CardDescription>Crie roteiros de vídeo com IA</CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card className="hover:shadow-md transition-shadow cursor-pointer group" onClick={() => window.location.href = "/avaliador-instagram"}>
-                <CardHeader>
-                  <div className="w-12 h-12 rounded-lg bg-gradient-primary flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    <Instagram className="w-6 h-6 text-white" />
-                  </div>
-                  <CardTitle className="text-lg">Avaliador de Instagram</CardTitle>
-                  <CardDescription>Diagnóstico rápido do seu perfil</CardDescription>
-                </CardHeader>
-              </Card>
-
-              <Card className="hover:shadow-md transition-shadow cursor-pointer group" onClick={() => window.location.href = "/fanometro"}>
-                <CardHeader>
-                  <div className="w-12 h-12 rounded-lg bg-gradient-primary flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    <BarChart3 className="w-6 h-6 text-white" />
-                  </div>
-                  <CardTitle className="text-lg">Fãdômetro</CardTitle>
-                  <CardDescription>Acompanhe suas campanhas</CardDescription>
-                </CardHeader>
-              </Card>
+            {/* Desktop/Tablet Version - Grid */}
+            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:px-6 lg:px-8">
+              {[
+                { icon: Target, title: "Plano de Marketing", description: "Análise completa de mercado", link: "/plano-marketing", color: "text-blue-600", badge: "Estratégia" },
+                { icon: Video, title: "Gerador de Campanha", description: "Roteiros VSE personalizados", link: "/gerador-campanha", color: "text-red-600", badge: "Criação" },
+                { icon: Instagram, title: "Avaliador de Instagram", description: "Diagnóstico rápido do seu perfil", link: "/avaliador-instagram", color: "text-pink-600", badge: "Diagnóstico" },
+                { icon: BarChart3, title: "Fãdômetro", description: "Acompanhe seus resultados", link: "/fanometro", color: "text-purple-600", badge: "Analytics" }
+              ].map((ferramenta, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{
+                    delay: 0.2 + (index * 0.1),
+                    duration: 0.6,
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 25
+                  }}
+                  className="h-full"
+                >
+                  <a href={ferramenta.link} className="block h-full">
+                    <Card className="bg-white border-gray-200 h-full hover:bg-gray-50/80 hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group">
+                      <CardContent className="p-4">
+                        <div className="flex flex-col gap-3">
+                          <div className="flex items-center justify-between">
+                            <motion.div 
+                              className="p-2 rounded-lg"
+                              whileHover={{ scale: 1.1, rotate: 5 }}
+                              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                            >
+                              <ferramenta.icon className={`w-6 h-6 ${ferramenta.color}`} />
+                            </motion.div>
+                            <Badge 
+                              variant="outline" 
+                              className="text-xs transition-all duration-300 group-hover:bg-[#2253dd] group-hover:text-white group-hover:border-[#2253dd]"
+                            >
+                              {ferramenta.badge}
+                            </Badge>
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-medium text-gray-800 group-hover:text-[#2253dd] transition-colors duration-400 mb-1">
+                              {ferramenta.title}
+                            </h4>
+                            <p className="text-sm text-gray-600">{ferramenta.description}</p>
+                          </div>
+                          <div className="flex justify-end">
+                            <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#2253dd] group-hover:translate-x-2 transition-all duration-400 ease-[cubic-bezier(0.4,0,0.2,1)]" />
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </a>
+                </motion.div>
+              ))}
             </div>
           </div>
 
