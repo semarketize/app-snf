@@ -107,126 +107,126 @@ export default function Dashboard() {
       </div>
 
       {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6 justify-between items-start sm:items-center">
-        <div className="flex flex-col sm:flex-row gap-3">
-          {/* Filtro de Campanha */}
-          <Select value={campanhaFiltro} onValueChange={setCampanhaFiltro}>
-            <SelectTrigger className="w-full sm:w-64">
-              <Filter className="w-4 h-4 mr-2" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="todas">Todas as campanhas</SelectItem>
-              {campanhas.map(camp => <SelectItem key={camp.id} value={camp.id}>
-                  {camp.nome_campanha || `Campanha ${camp.id.slice(0, 8)}`}
-                </SelectItem>)}
-            </SelectContent>
-          </Select>
+      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        {/* Filtro de Campanha */}
+        <Select value={campanhaFiltro} onValueChange={setCampanhaFiltro}>
+          <SelectTrigger className="w-full sm:w-64">
+            <Filter className="w-4 h-4 mr-2" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todas">Todas as campanhas</SelectItem>
+            {campanhas.map(camp => <SelectItem key={camp.id} value={camp.id}>
+                {camp.nome_campanha || `Campanha ${camp.id.slice(0, 8)}`}
+              </SelectItem>)}
+          </SelectContent>
+        </Select>
 
-          {/* Filtro de Período */}
-          <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="outline" className="w-full sm:w-auto">
-                <CalendarIcon className="w-4 h-4 mr-2" />
-                {format(dataInicio, "dd/MM/yyyy", {
+        {/* Filtro de Período */}
+        <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="w-full sm:w-auto">
+              <CalendarIcon className="w-4 h-4 mr-2" />
+              {format(dataInicio, "dd/MM/yyyy", {
+              locale: pt
+            })} até {format(dataFim, "dd/MM/yyyy", {
+              locale: pt
+            })}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-4" align="start">
+            <div className="space-y-4">
+              {/* Campos de Data */}
+              <div className="flex items-center gap-2">
+                <Input value={format(tempDataInicio, "dd/MM/yyyy", {
                 locale: pt
-              })} até {format(dataFim, "dd/MM/yyyy", {
+              })} readOnly className="w-32" />
+                <span className="text-sm text-muted-foreground">até</span>
+                <Input value={format(tempDataFim, "dd/MM/yyyy", {
                 locale: pt
-              })}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-4" align="start">
-              <div className="space-y-4">
-                {/* Campos de Data */}
-                <div className="flex items-center gap-2">
-                  <Input value={format(tempDataInicio, "dd/MM/yyyy", {
-                  locale: pt
-                })} readOnly className="w-32" />
-                  <span className="text-sm text-muted-foreground">até</span>
-                  <Input value={format(tempDataFim, "dd/MM/yyyy", {
-                  locale: pt
-                })} readOnly className="w-32" />
-                </div>
-
-                {/* Calendário */}
-                <Calendar mode="range" selected={{
-                from: tempDataInicio,
-                to: tempDataFim
-              }} onSelect={range => {
-                if (range?.from) setTempDataInicio(range.from);
-                if (range?.to) setTempDataFim(range.to);
-                setPeriodoAtivo('custom');
-              }} locale={pt} numberOfMonths={1} className="pointer-events-auto" />
-
-                {/* Períodos Rápidos */}
-                <div className="grid grid-cols-5 gap-2">
-                  {[{
-                  label: '1d',
-                  dias: 1
-                }, {
-                  label: '7d',
-                  dias: 7
-                }, {
-                  label: '15d',
-                  dias: 15
-                }, {
-                  label: '30d',
-                  dias: 30
-                }, {
-                  label: '45d',
-                  dias: 45
-                }, {
-                  label: '3m',
-                  dias: 90
-                }, {
-                  label: '6m',
-                  dias: 180
-                }, {
-                  label: '12m',
-                  dias: 365
-                }, {
-                  label: '18m',
-                  dias: 547
-                }, {
-                  label: '24m',
-                  dias: 730
-                }].map(({
-                  label,
-                  dias
-                }) => <Button key={label} size="sm" variant="outline" onClick={() => aplicarPeriodoRapido(dias)} className={periodoAtivo === dias.toString() ? 'bg-[#2253dd] text-white border-[#2253dd] shadow-sm' : 'hover:bg-gray-50 hover:border-gray-300'}>
-                      {label}
-                    </Button>)}
-                </div>
-
-                {/* Todo o Período */}
-                <Button variant="outline" className={`w-full ${periodoAtivo === 'maximo' ? 'bg-[#2253dd] text-white border-[#2253dd]' : ''}`} onClick={aplicarPeriodoMaximo}>
-                  Todo o Período (Máximo)
-                </Button>
-
-                {/* Botões de Ação */}
-                <div className="flex gap-2">
-                  <Button variant="outline" onClick={cancelarFiltroData} className="flex-1">
-                    Cancelar
-                  </Button>
-                  <Button onClick={aplicarFiltroData} className="flex-1 bg-[#2253dd] hover:bg-blue-700">
-                    Aplicar
-                  </Button>
-                </div>
+              })} readOnly className="w-32" />
               </div>
-            </PopoverContent>
-          </Popover>
-        </div>
 
-        {/* Link Ver mais Detalhes */}
-        <Link to="/fanometro" className="flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-gray-600 transition-colors group">
-          Ver mais Detalhes
-          <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
+              {/* Calendário */}
+              <Calendar mode="range" selected={{
+              from: tempDataInicio,
+              to: tempDataFim
+            }} onSelect={range => {
+              if (range?.from) setTempDataInicio(range.from);
+              if (range?.to) setTempDataFim(range.to);
+              setPeriodoAtivo('custom');
+            }} locale={pt} numberOfMonths={1} className="pointer-events-auto" />
+
+              {/* Períodos Rápidos */}
+              <div className="grid grid-cols-5 gap-2">
+                {[{
+                label: '1d',
+                dias: 1
+              }, {
+                label: '7d',
+                dias: 7
+              }, {
+                label: '15d',
+                dias: 15
+              }, {
+                label: '30d',
+                dias: 30
+              }, {
+                label: '45d',
+                dias: 45
+              }, {
+                label: '3m',
+                dias: 90
+              }, {
+                label: '6m',
+                dias: 180
+              }, {
+                label: '12m',
+                dias: 365
+              }, {
+                label: '18m',
+                dias: 547
+              }, {
+                label: '24m',
+                dias: 730
+              }].map(({
+                label,
+                dias
+              }) => <Button key={label} size="sm" variant="outline" onClick={() => aplicarPeriodoRapido(dias)} className={periodoAtivo === dias.toString() ? 'bg-[#2253dd] text-white border-[#2253dd] shadow-sm' : 'hover:bg-gray-50 hover:border-gray-300'}>
+                    {label}
+                  </Button>)}
+              </div>
+
+              {/* Todo o Período */}
+              <Button variant="outline" className={`w-full ${periodoAtivo === 'maximo' ? 'bg-[#2253dd] text-white border-[#2253dd]' : ''}`} onClick={aplicarPeriodoMaximo}>
+                Todo o Período (Máximo)
+              </Button>
+
+              {/* Botões de Ação */}
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={cancelarFiltroData} className="flex-1">
+                  Cancelar
+                </Button>
+                <Button onClick={aplicarFiltroData} className="flex-1 bg-[#2253dd] hover:bg-blue-700">
+                  Aplicar
+                </Button>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <div className="xl:grid xl:grid-cols-[1fr_320px] xl:gap-8">
         {/* Main content */}
         <div className="space-y-6">
+          {/* KPIs Header */}
+          <div className="flex justify-end mb-2">
+            <Link to="/fanometro" className="flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-gray-600 transition-colors group">
+              Ver mais Detalhes
+              <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+          </div>
+
           {/* KPIs */}
           <div className="grid gap-4 md:grid-cols-3">
             <Card>
