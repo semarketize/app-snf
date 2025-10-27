@@ -14,7 +14,9 @@ import { Link } from "react-router-dom";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { pt } from "date-fns/locale";
 export default function Dashboard() {
-  const { user } = useAuth();
+  const {
+    user
+  } = useAuth();
   const [kpis, setKpis] = useState({
     totalInvestido: 0,
     totalSeguidores: 0,
@@ -22,7 +24,7 @@ export default function Dashboard() {
     custoSeguidor: 0,
     custoVisita: 0
   });
-  
+
   // Estados dos filtros
   const [campanhas, setCampanhas] = useState<any[]>([]);
   const [campanhaFiltro, setCampanhaFiltro] = useState('todas');
@@ -32,47 +34,40 @@ export default function Dashboard() {
   const [tempDataFim, setTempDataFim] = useState<Date>(new Date());
   const [periodoAtivo, setPeriodoAtivo] = useState('30');
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
-
   useEffect(() => {
     loadCampanhas();
   }, [user]);
-
   useEffect(() => {
     loadKPIs();
   }, [user, campanhaFiltro, dataInicio, dataFim, campanhas]);
-
   const loadCampanhas = async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from('fanometro')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('data_inicio', { ascending: false });
+    const {
+      data
+    } = await supabase.from('fanometro').select('*').eq('user_id', user.id).order('data_inicio', {
+      ascending: false
+    });
     if (data) {
       setCampanhas(data);
     }
   };
-
   const loadKPIs = async () => {
     if (!user || campanhas.length === 0) return;
-    
     let campanhasFiltradas = campanhas;
-    
+
     // Filtro por campanha específica
     if (campanhaFiltro !== 'todas') {
       campanhasFiltradas = campanhas.filter(c => c.id === campanhaFiltro);
     }
-    
+
     // Filtro por período
     campanhasFiltradas = campanhasFiltradas.filter(camp => {
       const campData = new Date(camp.data_inicio);
       return campData >= startOfDay(dataInicio) && campData <= endOfDay(dataFim);
     });
-    
     const totalInvestido = campanhasFiltradas.reduce((acc, camp) => acc + (camp.investimento || 0), 0);
     const totalSeguidores = campanhasFiltradas.reduce((acc, camp) => acc + ((camp.seguidores_depois || 0) - (camp.seguidores_antes || 0)), 0);
     const totalVisitas = campanhasFiltradas.reduce((acc, camp) => acc + ((camp.visitas_perfil_depois || 0) - (camp.visitas_perfil_antes || 0)), 0);
-    
     setKpis({
       totalInvestido,
       totalSeguidores,
@@ -81,14 +76,12 @@ export default function Dashboard() {
       custoVisita: totalVisitas > 0 ? totalInvestido / totalVisitas : 0
     });
   };
-
   const aplicarPeriodoRapido = (dias: number) => {
     const novaDataInicio = subDays(new Date(), dias);
     setTempDataInicio(novaDataInicio);
     setTempDataFim(new Date());
     setPeriodoAtivo(dias.toString());
   };
-
   const aplicarPeriodoMaximo = () => {
     if (campanhas.length === 0) return;
     const datasMaisAntigas = campanhas.map(c => new Date(c.data_inicio));
@@ -97,13 +90,11 @@ export default function Dashboard() {
     setTempDataFim(new Date());
     setPeriodoAtivo('maximo');
   };
-
   const aplicarFiltroData = () => {
     setDataInicio(tempDataInicio);
     setDataFim(tempDataFim);
     setIsDatePickerOpen(false);
   };
-
   const cancelarFiltroData = () => {
     setTempDataInicio(dataInicio);
     setTempDataFim(dataFim);
@@ -129,11 +120,9 @@ export default function Dashboard() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todas">Todas as campanhas</SelectItem>
-                  {campanhas.map((camp) => (
-                    <SelectItem key={camp.id} value={camp.id}>
+                  {campanhas.map(camp => <SelectItem key={camp.id} value={camp.id}>
                       {camp.nome_campanha || `Campanha ${camp.id.slice(0, 8)}`}
-                    </SelectItem>
-                  ))}
+                    </SelectItem>)}
                 </SelectContent>
               </Select>
 
@@ -142,72 +131,78 @@ export default function Dashboard() {
                 <PopoverTrigger asChild>
                   <Button variant="outline" className="w-full sm:w-auto">
                     <CalendarIcon className="w-4 h-4 mr-2" />
-                    {format(dataInicio, "dd/MM/yyyy", { locale: pt })} até {format(dataFim, "dd/MM/yyyy", { locale: pt })}
+                    {format(dataInicio, "dd/MM/yyyy", {
+                    locale: pt
+                  })} até {format(dataFim, "dd/MM/yyyy", {
+                    locale: pt
+                  })}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-4" align="start">
                   <div className="space-y-4">
                     {/* Campos de Data */}
                     <div className="flex items-center gap-2">
-                      <Input
-                        value={format(tempDataInicio, "dd/MM/yyyy", { locale: pt })}
-                        readOnly
-                        className="w-32"
-                      />
+                      <Input value={format(tempDataInicio, "dd/MM/yyyy", {
+                      locale: pt
+                    })} readOnly className="w-32" />
                       <span className="text-sm text-muted-foreground">até</span>
-                      <Input
-                        value={format(tempDataFim, "dd/MM/yyyy", { locale: pt })}
-                        readOnly
-                        className="w-32"
-                      />
+                      <Input value={format(tempDataFim, "dd/MM/yyyy", {
+                      locale: pt
+                    })} readOnly className="w-32" />
                     </div>
 
                     {/* Calendário */}
-                    <Calendar
-                      mode="range"
-                      selected={{ from: tempDataInicio, to: tempDataFim }}
-                      onSelect={(range) => {
-                        if (range?.from) setTempDataInicio(range.from);
-                        if (range?.to) setTempDataFim(range.to);
-                        setPeriodoAtivo('custom');
-                      }}
-                      locale={pt}
-                      numberOfMonths={1}
-                      className="pointer-events-auto"
-                    />
+                    <Calendar mode="range" selected={{
+                    from: tempDataInicio,
+                    to: tempDataFim
+                  }} onSelect={range => {
+                    if (range?.from) setTempDataInicio(range.from);
+                    if (range?.to) setTempDataFim(range.to);
+                    setPeriodoAtivo('custom');
+                  }} locale={pt} numberOfMonths={1} className="pointer-events-auto" />
 
                     {/* Períodos Rápidos */}
                     <div className="grid grid-cols-5 gap-2">
-                      {[
-                        { label: '1d', dias: 1 },
-                        { label: '7d', dias: 7 },
-                        { label: '15d', dias: 15 },
-                        { label: '30d', dias: 30 },
-                        { label: '45d', dias: 45 },
-                        { label: '3m', dias: 90 },
-                        { label: '6m', dias: 180 },
-                        { label: '12m', dias: 365 },
-                        { label: '18m', dias: 547 },
-                        { label: '24m', dias: 730 }
-                      ].map(({ label, dias }) => (
-                        <Button
-                          key={label}
-                          size="sm"
-                          variant="outline"
-                          onClick={() => aplicarPeriodoRapido(dias)}
-                          className={periodoAtivo === dias.toString() ? 'bg-[#2253dd] text-white border-[#2253dd] shadow-sm' : 'hover:bg-gray-50 hover:border-gray-300'}
-                        >
+                      {[{
+                      label: '1d',
+                      dias: 1
+                    }, {
+                      label: '7d',
+                      dias: 7
+                    }, {
+                      label: '15d',
+                      dias: 15
+                    }, {
+                      label: '30d',
+                      dias: 30
+                    }, {
+                      label: '45d',
+                      dias: 45
+                    }, {
+                      label: '3m',
+                      dias: 90
+                    }, {
+                      label: '6m',
+                      dias: 180
+                    }, {
+                      label: '12m',
+                      dias: 365
+                    }, {
+                      label: '18m',
+                      dias: 547
+                    }, {
+                      label: '24m',
+                      dias: 730
+                    }].map(({
+                      label,
+                      dias
+                    }) => <Button key={label} size="sm" variant="outline" onClick={() => aplicarPeriodoRapido(dias)} className={periodoAtivo === dias.toString() ? 'bg-[#2253dd] text-white border-[#2253dd] shadow-sm' : 'hover:bg-gray-50 hover:border-gray-300'}>
                           {label}
-                        </Button>
-                      ))}
+                        </Button>)}
                     </div>
 
                     {/* Todo o Período */}
-                    <Button
-                      variant="outline"
-                      className={`w-full ${periodoAtivo === 'maximo' ? 'bg-[#2253dd] text-white border-[#2253dd]' : ''}`}
-                      onClick={aplicarPeriodoMaximo}
-                    >
+                    <Button variant="outline" className={`w-full ${periodoAtivo === 'maximo' ? 'bg-[#2253dd] text-white border-[#2253dd]' : ''}`} onClick={aplicarPeriodoMaximo}>
                       Todo o Período (Máximo)
                     </Button>
 
@@ -226,10 +221,7 @@ export default function Dashboard() {
             </div>
 
             {/* Link Ver mais Detalhes */}
-            <Link 
-              to="/fanometro" 
-              className="flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-gray-600 transition-colors group"
-            >
+            <Link to="/fanometro" className="flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-gray-600 transition-colors group">
               Ver mais Detalhes
               <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </Link>
@@ -244,7 +236,9 @@ export default function Dashboard() {
                   <span className="text-sm font-medium text-gray-600">Valor Investido</span>
                 </div>
                 <div className="text-3xl font-semibold text-gray-900">
-                  R$ {kpis.totalInvestido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                  R$ {kpis.totalInvestido.toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2
+                })}
                 </div>
               </CardContent>
             </Card>
@@ -276,7 +270,7 @@ export default function Dashboard() {
 
           {/* Quick Access Tools */}
           <div>
-            <h2 className="font-bold mb-4 text-3xl">🚀 Acesso Rápido</h2>
+            <h2 className="font-bold mb-4 text-2xl">🚀 Acesso Rápido</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Card className="hover:shadow-md transition-shadow cursor-pointer group" onClick={() => window.location.href = "/plano-marketing"}>
                 <CardHeader>
