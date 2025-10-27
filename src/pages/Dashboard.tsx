@@ -102,14 +102,14 @@ export default function Dashboard() {
     setTempDataFim(dataFim);
     setIsDatePickerOpen(false);
   };
-  return <div className="pt-4 sm:pt-6 lg:pt-8 max-w-7xl mx-auto">
+  return <div className="w-full max-w-7xl mx-auto px-0 sm:px-4">
       {/* Welcome */}
-      <div className="mb-6">
-        <h1 className="font-bold text-5xl">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
+      <div className="mb-4 sm:mb-6">
+        <h1 className="font-bold text-3xl sm:text-4xl lg:text-5xl">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
       </div>
 
       {/* Filtros */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+      <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-4 sm:mb-6">
         {/* Filtro de Campanha */}
         <Select value={campanhaFiltro} onValueChange={setCampanhaFiltro}>
           <SelectTrigger className="w-full sm:w-64">
@@ -220,7 +220,7 @@ export default function Dashboard() {
 
       <div className="xl:grid xl:grid-cols-[1fr_320px] xl:gap-8">
         {/* Main content */}
-        <div className="space-y-6">
+        <div className="space-y-4 sm:space-y-6">
           {/* KPIs Header */}
           <div className="flex justify-end mb-2">
             <Link to="/fanometro" className="flex items-center gap-1.5 text-sm font-medium text-gray-400 hover:text-gray-600 transition-colors group">
@@ -230,7 +230,7 @@ export default function Dashboard() {
           </div>
 
           {/* KPIs */}
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
             <Card>
               <CardContent className="pt-6">
                 <div className="flex items-center gap-3 mb-3">
@@ -272,7 +272,7 @@ export default function Dashboard() {
 
           {/* Quick Access Tools */}
           <div>
-            <h2 className="font-bold mb-4 text-2xl">🚀 Acesso Rápido</h2>
+            <h2 className="font-bold mb-3 sm:mb-4 text-xl sm:text-2xl">🚀 Acesso Rápido</h2>
             
             {/* Mobile Version - Vertical List */}
             <div className="flex flex-col gap-3 sm:hidden">
@@ -304,7 +304,7 @@ export default function Dashboard() {
             </div>
 
             {/* Desktop/Tablet Version - Grid */}
-            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:px-6 lg:px-8">
+            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {[
                 { icon: Target, title: "Plano de Marketing", description: "Análise completa de mercado", link: "/plano-marketing", color: "text-blue-600", badge: "Estratégia" },
                 { icon: Video, title: "Gerador de Campanha", description: "Roteiros VSE personalizados", link: "/gerador-campanha", color: "text-red-600", badge: "Criação" },
@@ -382,7 +382,7 @@ export default function Dashboard() {
         </div>
 
         {/* Gamification Sidebar */}
-        <div className="mt-6 xl:mt-0">
+        <div className="mt-4 sm:mt-6 xl:mt-0">
           <GamificationWidget />
         </div>
       </div>

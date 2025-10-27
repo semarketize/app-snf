@@ -10,8 +10,8 @@ export const MainLayout = () => {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen flex w-full bg-gray-50">
-      <Header 
+    <div className="min-h-screen flex w-full bg-gray-50 overflow-x-hidden">
+      <Header
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
         sidebarExpanded={sidebarExpanded}
@@ -23,12 +23,12 @@ export const MainLayout = () => {
         sidebarExpanded={sidebarExpanded}
       />
       <main 
-        className="flex-1 pt-14 transition-all duration-300"
+        className="flex-1 pt-14 transition-all duration-300 lg:ml-16 overflow-x-hidden w-full"
         style={{
-          marginLeft: sidebarExpanded ? '240px' : '64px'
+          marginLeft: sidebarExpanded ? '240px' : undefined
         }}
       >
-        <div className="p-6">
+        <div className="p-3 sm:p-4 lg:p-6">
           <Outlet key={location.pathname} />
         </div>
       </main>

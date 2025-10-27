@@ -15,11 +15,11 @@ export const WhatsAppButton = () => {
         <TooltipTrigger asChild>
           <Button
             size="icon"
-            className="fixed bottom-6 right-6 w-14 h-14 rounded-full bg-success hover:bg-success/90 shadow-lg transition-all z-50"
+            className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-success hover:bg-success/90 shadow-lg transition-all z-50"
             onClick={() => window.open(whatsappLink, "_blank")}
           >
             <svg 
-              className="w-7 h-7" 
+              className="w-6 h-6 sm:w-7 sm:h-7" 
               viewBox="0 0 24 24" 
               fill="white"
             >
