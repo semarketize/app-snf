@@ -38,7 +38,7 @@ export default function Dashboard() {
       {/* Welcome */}
       <div>
         <h1 className="font-bold text-5xl">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
-        <p className="text-muted-foreground">Bem-vindo ao seu painel de controle</p>
+        
       </div>
 
       {/* KPIs */}
