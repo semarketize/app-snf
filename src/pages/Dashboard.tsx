@@ -37,7 +37,7 @@ export default function Dashboard() {
   return <div className="space-y-6">
       {/* Welcome */}
       <div>
-        <h1 className="text-3xl font-bold">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
+        <h1 className="font-bold text-5xl">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
         <p className="text-muted-foreground">Bem-vindo ao seu painel de controle</p>
       </div>
 
