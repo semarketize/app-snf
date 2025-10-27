@@ -63,7 +63,7 @@ export default function Dashboard() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Seguidores</CardTitle>
-                <span className="text-2xl">👥</span>
+                
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-secondary">+{kpis.totalSeguidores.toLocaleString('pt-BR')}</div>
@@ -74,7 +74,7 @@ export default function Dashboard() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Visitas ao Perfil</CardTitle>
-                <span className="text-2xl">👁️</span>
+                
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-success">+{kpis.totalVisitas.toLocaleString('pt-BR')}</div>
