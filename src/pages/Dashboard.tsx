@@ -89,7 +89,7 @@ export default function Dashboard() {
 
           {/* Quick Access Tools */}
           <div>
-            <h2 className="text-xl font-bold mb-4">🔥 Acesso Rápido</h2>
+            <h2 className="font-bold mb-4 text-3xl">🚀 Acesso Rápido</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Card className="hover:shadow-md transition-shadow cursor-pointer group" onClick={() => window.location.href = "/plano-marketing"}>
                 <CardHeader>
