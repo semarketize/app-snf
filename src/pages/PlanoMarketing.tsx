@@ -7,10 +7,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles, Download, Edit, Save, X, FileText } from "lucide-react";
+import { Loader2, Sparkles, Download, Edit, Save, X, FileText, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { exportToPDF, formatPlanoMarketingForPDF } from "@/lib/pdfExport";
+import { fetchWithRetry, withTimeout } from "@/lib/supabaseHelpers";
 
 interface FormData {
   nome_empresa: string;
@@ -33,6 +34,8 @@ export default function PlanoMarketing() {
   const [editMode, setEditMode] = useState(false);
   const [planosSalvos, setPlanosSalvos] = useState<any[]>([]);
   const [currentPlanoId, setCurrentPlanoId] = useState<string | null>(null);
+  const [loadingPlanos, setLoadingPlanos] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [formData, setFormData] = useState<FormData>({
     nome_empresa: "",
     tipo_negocio: "",
@@ -53,23 +56,31 @@ export default function PlanoMarketing() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMessage(null);
 
     try {
-      const { data, error } = await supabase.functions.invoke('gerar-plano-marketing', {
-        body: { dados: formData }
+      const result = await fetchWithRetry(async () => {
+        return await withTimeout(
+          supabase.functions.invoke('gerar-plano-marketing', {
+            body: { dados: formData }
+          }),
+          30000
+        );
       });
 
-      if (error) throw error;
+      if (result.error) throw result.error;
 
-      setAnalise(data.analise);
+      setAnalise(result.data.analise);
       toast({
         title: "Análise gerada!",
         description: "Seu plano de marketing foi criado com sucesso.",
       });
     } catch (error: any) {
+      const message = error.message || "Erro ao gerar análise";
+      setErrorMessage(message);
       toast({
         title: "Erro ao gerar análise",
-        description: error.message,
+        description: message,
         variant: "destructive",
       });
     } finally {
@@ -114,15 +125,29 @@ export default function PlanoMarketing() {
 
   const loadPlanosSalvos = async () => {
     if (!user) return;
+    
+    setLoadingPlanos(true);
+    
+    try {
+      const result = await fetchWithRetry(async () => {
+        return await supabase
+          .from('plano_marketing')
+          .select('id, nome_empresa, tipo_negocio, cidade, estado, created_at')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(10);
+      });
 
-    const { data, error } = await supabase
-      .from('plano_marketing')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false });
-
-    if (!error && data) {
-      setPlanosSalvos(data);
+      if (!result.error && result.data) {
+        setPlanosSalvos(result.data);
+      } else {
+        console.error('Erro ao carregar planos:', result.error);
+      }
+    } catch (error) {
+      console.error('Erro ao carregar planos após tentativas:', error);
+      setPlanosSalvos([]);
+    } finally {
+      setLoadingPlanos(false);
     }
   };
 

@@ -42,13 +42,18 @@ Crie uma análise detalhada e profissional incluindo:
 9. Comportamentos e interesses do público
 10. Jornada de compra detalhada`;
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
+
+    try {
+      const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
           { role: 'system', content: 'Você é um especialista em marketing digital. Responda em português brasileiro de forma profissional e detalhada.' },
@@ -121,20 +126,29 @@ Crie uma análise detalhada e profissional incluindo:
           }
         }
       }),
-    });
+      });
 
-    if (!response.ok) {
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
       const errorText = await response.text();
       console.error('Erro na API:', response.status, errorText);
       throw new Error(`Erro na geração: ${response.status}`);
     }
 
-    const data = await response.json();
-    const analise = JSON.parse(data.choices[0].message.content);
+      const data = await response.json();
+      const analise = JSON.parse(data.choices[0].message.content);
 
-    return new Response(JSON.stringify({ analise }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+      return new Response(JSON.stringify({ analise }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    } catch (fetchError: unknown) {
+      clearTimeout(timeoutId);
+      if (fetchError instanceof Error && fetchError.name === 'AbortError') {
+        throw new Error('Tempo limite excedido ao gerar plano de marketing');
+      }
+      throw fetchError;
+    }
   } catch (error) {
     console.error('Erro:', error);
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';

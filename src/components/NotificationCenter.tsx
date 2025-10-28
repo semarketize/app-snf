@@ -13,6 +13,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { fetchWithRetry } from "@/lib/supabaseHelpers";
 
 interface Notification {
   id: string;
@@ -62,20 +63,30 @@ export function NotificationCenter() {
   const loadNotifications = async () => {
     if (!user) return;
 
-    const { data, error } = await supabase
-      .from('notificacao')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(20);
+    try {
+      const result = await fetchWithRetry(async () => {
+        return await supabase
+          .from('notificacao')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(20);
+      }, 2, 800);
 
-    if (error) {
-      console.error('Erro ao carregar notificações:', error);
-      return;
+      if (result.error) {
+        console.error('Erro ao carregar notificações:', result.error);
+        setNotifications([]);
+        setUnreadCount(0);
+        return;
+      }
+
+      setNotifications(result.data || []);
+      setUnreadCount(result.data?.filter(n => !n.lida).length || 0);
+    } catch (error) {
+      console.error('Erro ao carregar notificações após tentativas:', error);
+      setNotifications([]);
+      setUnreadCount(0);
     }
-
-    setNotifications(data || []);
-    setUnreadCount(data?.filter(n => !n.lida).length || 0);
   };
 
   const markAsRead = async (id: string) => {
