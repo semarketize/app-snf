@@ -9,6 +9,7 @@ import { MainLayout } from "@/components/layout/MainLayout";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import PlanoMarketing from "./pages/PlanoMarketing";
+import PlanoMarketingDetalhes from "./pages/PlanoMarketingDetalhes";
 import AvaliadorInstagram from "./pages/AvaliadorInstagram";
 import Fanometro from "./pages/Fanometro";
 import GeradorCampanha from "./pages/GeradorCampanha";
@@ -38,6 +39,7 @@ const App = () => (
             <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
               <Route path="/" element={<Dashboard />} />
               <Route path="/plano-marketing" element={<PlanoMarketing />} />
+              <Route path="/plano-marketing/:id" element={<PlanoMarketingDetalhes />} />
               <Route path="/avaliador-instagram" element={<AvaliadorInstagram />} />
               <Route path="/fanometro" element={<Fanometro />} />
               <Route path="/gerador-campanha" element={<GeradorCampanha />} />
