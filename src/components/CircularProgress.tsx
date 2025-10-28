@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Star } from "lucide-react";
-import logoAppSnf from "@/assets/logo-app-snf.webp";
+import logoAppSnf from "@/assets/snf-2.webp";
 
 interface CircularProgressProps {
   progress: number;
