@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Loader2, Upload, Star, Download, CheckCircle, AlertCircle, XCircle, Trash2, Instagram, TrendingUp, Users, Image as ImageIcon } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, Upload, Star, Download, CheckCircle, AlertCircle, XCircle, Trash2, Instagram, TrendingUp, Users, Image as ImageIcon, Eye, Lightbulb, BarChart3 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +43,8 @@ export default function AvaliadorInstagram() {
   const [historico, setHistorico] = useState<any[]>([]);
   const [perfilInstagram, setPerfilInstagram] = useState("");
   const [showLoadingModal, setShowLoadingModal] = useState(false);
+  const [selectedAvaliacao, setSelectedAvaliacao] = useState<any>(null);
+  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
 
   useEffect(() => {
     loadHistorico();
@@ -569,6 +572,17 @@ export default function AvaliadorInstagram() {
                           size="sm" 
                           variant="outline"
                           className="flex-1"
+                          onClick={() => {
+                            setSelectedAvaliacao(av);
+                            setShowDetailsDialog(true);
+                          }}
+                        >
+                          <Eye className="h-3 w-3 mr-1" />
+                          Ver
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
                           onClick={() => formatAvaliacaoInstagramForPDF(av.perfil_instagram, av.extracted_data, av.scores)}
                         >
                           <Download className="h-3 w-3" />
@@ -589,6 +603,381 @@ export default function AvaliadorInstagram() {
           )}
         </CardContent>
       </Card>
+
+      {/* Details Dialog */}
+      <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          {selectedAvaliacao && (
+            <>
+              <DialogHeader className="space-y-0 pb-4">
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-pink-500 to-purple-500 flex items-center justify-center ring-4 ring-pink-500/10">
+                    <Instagram className="h-8 w-8 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <DialogTitle className="text-3xl mb-2 leading-tight">
+                      @{selectedAvaliacao.perfil_instagram}
+                    </DialogTitle>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary" className="text-sm px-3 py-1">
+                        {selectedAvaliacao.extracted_data.num_seguidores.toLocaleString()} seguidores
+                      </Badge>
+                      <Badge 
+                        variant="outline" 
+                        className={`text-sm px-3 py-1 ${getNotaStatus(selectedAvaliacao.scores.nota_geral).color}`}
+                      >
+                        Nota: {selectedAvaliacao.scores.nota_geral}
+                      </Badge>
+                      <Badge variant="outline" className="text-sm px-3 py-1">
+                        {new Date(selectedAvaliacao.created_at).toLocaleDateString('pt-BR')}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <Tabs defaultValue="resumo" className="mt-2">
+                <TabsList className="grid w-full grid-cols-4 h-auto">
+                  <TabsTrigger value="resumo" className="gap-2 py-2.5">
+                    <BarChart3 className="h-4 w-4" />
+                    <span className="hidden sm:inline">Resumo</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="analise" className="gap-2 py-2.5">
+                    <TrendingUp className="h-4 w-4" />
+                    <span className="hidden sm:inline">Análise</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="screenshot" className="gap-2 py-2.5">
+                    <ImageIcon className="h-4 w-4" />
+                    <span className="hidden sm:inline">Screenshot</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="recomendacoes" className="gap-2 py-2.5">
+                    <Lightbulb className="h-4 w-4" />
+                    <span className="hidden sm:inline">Dicas</span>
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="resumo" className="mt-6 space-y-4">
+                  <Card className="border-primary/20">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-pink-500/10 to-purple-500/10">
+                          <Star className="h-5 w-5 text-pink-600" />
+                        </div>
+                        Avaliação Geral
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-center space-y-4">
+                        <div className="text-6xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+                          {selectedAvaliacao.scores.nota_geral}
+                        </div>
+                        <Badge 
+                          variant="outline" 
+                          className={`text-lg px-4 py-1.5 ${getNotaStatus(selectedAvaliacao.scores.nota_geral).color}`}
+                        >
+                          {getNotaStatus(selectedAvaliacao.scores.nota_geral).text}
+                        </Badge>
+                        <Progress value={selectedAvaliacao.scores.nota_geral * 10} className="h-3" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <Instagram className="h-4 w-4 text-pink-600" />
+                          Informações do Perfil
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Nome de usuário:</span>
+                          <span className="font-medium">@{selectedAvaliacao.extracted_data.nome_usuario}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Seguidores:</span>
+                          <span className="font-medium">{selectedAvaliacao.extracted_data.num_seguidores.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Destaques:</span>
+                          <span className="font-medium">{selectedAvaliacao.extracted_data.tem_destaques ? 'Sim' : 'Não'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Contato visível:</span>
+                          <span className="font-medium">{selectedAvaliacao.extracted_data.tem_contato_visivel ? 'Sim' : 'Não'}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <Users className="h-4 w-4 text-blue-600" />
+                          Biografia
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground leading-relaxed">
+                          {selectedAvaliacao.extracted_data.biografia_texto || "Sem biografia"}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="analise" className="mt-6 space-y-4">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {/* Foto de Perfil */}
+                    <Card className="border-l-4 border-l-green-500">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-base flex items-center gap-2">
+                            {getStatusIcon(selectedAvaliacao.scores.foto_perfil)}
+                            Foto de Perfil
+                          </CardTitle>
+                          <Badge variant="outline" className={getStatusColor(selectedAvaliacao.scores.foto_perfil)}>
+                            {selectedAvaliacao.scores.foto_perfil}/5
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                          {selectedAvaliacao.extracted_data.foto_perfil_avaliacao}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Nome de Usuário */}
+                    <Card className="border-l-4 border-l-blue-500">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-base flex items-center gap-2">
+                            {getStatusIcon(selectedAvaliacao.scores.nome_usuario)}
+                            Nome de Usuário
+                          </CardTitle>
+                          <Badge variant="outline" className={getStatusColor(selectedAvaliacao.scores.nome_usuario)}>
+                            {selectedAvaliacao.scores.nome_usuario}/5
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                          @{selectedAvaliacao.extracted_data.nome_usuario}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Biografia */}
+                    <Card className="border-l-4 border-l-purple-500">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-base flex items-center gap-2">
+                            {getStatusIcon(selectedAvaliacao.scores.biografia)}
+                            Biografia
+                          </CardTitle>
+                          <Badge variant="outline" className={getStatusColor(selectedAvaliacao.scores.biografia)}>
+                            {selectedAvaliacao.scores.biografia}/5
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground line-clamp-3">
+                          {selectedAvaliacao.extracted_data.biografia_texto || "Sem biografia"}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Seguidores */}
+                    <Card className="border-l-4 border-l-orange-500">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-base flex items-center gap-2">
+                            {getStatusIcon(selectedAvaliacao.scores.seguidores)}
+                            Seguidores
+                          </CardTitle>
+                          <Badge variant="outline" className={getStatusColor(selectedAvaliacao.scores.seguidores)}>
+                            {selectedAvaliacao.scores.seguidores}/5
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                          {selectedAvaliacao.extracted_data.num_seguidores.toLocaleString()} seguidores
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Destaques */}
+                    <Card className="border-l-4 border-l-pink-500">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-base flex items-center gap-2">
+                            {getStatusIcon(selectedAvaliacao.scores.destaques)}
+                            Destaques
+                          </CardTitle>
+                          <Badge variant="outline" className={getStatusColor(selectedAvaliacao.scores.destaques)}>
+                            {selectedAvaliacao.scores.destaques}/5
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                          {selectedAvaliacao.extracted_data.tem_destaques ? "Possui destaques" : "Sem destaques"}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {/* Contato */}
+                    <Card className="border-l-4 border-l-teal-500">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-base flex items-center gap-2">
+                            {getStatusIcon(selectedAvaliacao.scores.contato)}
+                            Contato na Bio
+                          </CardTitle>
+                          <Badge variant="outline" className={getStatusColor(selectedAvaliacao.scores.contato)}>
+                            {selectedAvaliacao.scores.contato}/5
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-muted-foreground">
+                          {selectedAvaliacao.extracted_data.tem_contato_visivel ? "Contato visível" : "Sem contato visível"}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="screenshot" className="mt-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <ImageIcon className="h-5 w-5" />
+                        Screenshot Analisado
+                      </CardTitle>
+                      <CardDescription>
+                        Imagem do perfil que foi avaliada
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="rounded-lg overflow-hidden border">
+                        <img 
+                          src={selectedAvaliacao.screenshot_url} 
+                          alt="Screenshot do perfil" 
+                          className="w-full h-auto"
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="recomendacoes" className="mt-6 space-y-4">
+                  <Card className="border-yellow-500/20">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center gap-2 text-lg">
+                        <div className="p-2 rounded-lg bg-yellow-500/10">
+                          <Lightbulb className="h-5 w-5 text-yellow-600" />
+                        </div>
+                        Recomendações de Melhoria
+                      </CardTitle>
+                      <CardDescription>
+                        Dicas personalizadas baseadas na sua avaliação
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {selectedAvaliacao.scores.foto_perfil < 4 && (
+                        <div className="p-4 rounded-lg bg-yellow-50 dark:bg-yellow-950/20 border border-yellow-500/20">
+                          <div className="flex items-start gap-3">
+                            <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-semibold text-sm mb-1">Melhore sua foto de perfil</p>
+                              <p className="text-sm text-muted-foreground">
+                                Use uma foto profissional, clara e que represente bem você ou sua marca.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {selectedAvaliacao.scores.biografia < 4 && (
+                        <div className="p-4 rounded-lg bg-blue-50 dark:bg-blue-950/20 border border-blue-500/20">
+                          <div className="flex items-start gap-3">
+                            <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-semibold text-sm mb-1">Otimize sua biografia</p>
+                              <p className="text-sm text-muted-foreground">
+                                Adicione mais informações relevantes sobre você ou seu negócio. Use palavras-chave e emojis estrategicamente.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {!selectedAvaliacao.extracted_data.tem_destaques && (
+                        <div className="p-4 rounded-lg bg-purple-50 dark:bg-purple-950/20 border border-purple-500/20">
+                          <div className="flex items-start gap-3">
+                            <AlertCircle className="h-5 w-5 text-purple-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-semibold text-sm mb-1">Crie destaques</p>
+                              <p className="text-sm text-muted-foreground">
+                                Destaques são essenciais para organizar seu conteúdo e facilitar a navegação dos visitantes.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {!selectedAvaliacao.extracted_data.tem_contato_visivel && (
+                        <div className="p-4 rounded-lg bg-green-50 dark:bg-green-950/20 border border-green-500/20">
+                          <div className="flex items-start gap-3">
+                            <AlertCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-semibold text-sm mb-1">Adicione informação de contato</p>
+                              <p className="text-sm text-muted-foreground">
+                                Facilite que pessoas entrem em contato com você adicionando e-mail, telefone ou botões de ação.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {selectedAvaliacao.scores.seguidores < 3 && (
+                        <div className="p-4 rounded-lg bg-pink-50 dark:bg-pink-950/20 border border-pink-500/20">
+                          <div className="flex items-start gap-3">
+                            <TrendingUp className="h-5 w-5 text-pink-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-semibold text-sm mb-1">Cresça sua base de seguidores</p>
+                              <p className="text-sm text-muted-foreground">
+                                Poste conteúdo regularmente, use hashtags relevantes e interaja com sua audiência para aumentar seu alcance.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {selectedAvaliacao.scores.nota_geral >= 8 && (
+                        <div className="p-4 rounded-lg bg-green-50 dark:bg-green-950/20 border border-green-500/20">
+                          <div className="flex items-start gap-3">
+                            <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 flex-shrink-0" />
+                            <div>
+                              <p className="font-semibold text-sm mb-1">Parabéns! Seu perfil está excelente</p>
+                              <p className="text-sm text-muted-foreground">
+                                Continue mantendo a qualidade do seu conteúdo e engajamento com sua audiência.
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+              </Tabs>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Loading Modal */}
       {/* Loading Modal - não pode ser fechado durante análise */}
