@@ -3,12 +3,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Target, Instagram, Video, BarChart3, GraduationCap, DollarSign, Users, Eye, Filter, Calendar as CalendarIcon, ExternalLink, ArrowRight } from "lucide-react";
+import { Target, Instagram, Video, BarChart3, GraduationCap, DollarSign, Users, Eye, Calendar as CalendarIcon, ExternalLink, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { GamificationWidget } from "@/components/GamificationWidget";
 import { ChatAssistant } from "@/components/ChatAssistant";
 import { supabase } from "@/integrations/supabase/client";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -29,7 +28,6 @@ export default function Dashboard() {
 
   // Estados dos filtros
   const [campanhas, setCampanhas] = useState<any[]>([]);
-  const [campanhaFiltro, setCampanhaFiltro] = useState('todas');
   const [dataInicio, setDataInicio] = useState<Date>(subDays(new Date(), 30));
   const [dataFim, setDataFim] = useState<Date>(new Date());
   const [tempDataInicio, setTempDataInicio] = useState<Date>(subDays(new Date(), 30));
@@ -41,7 +39,7 @@ export default function Dashboard() {
   }, [user]);
   useEffect(() => {
     loadKPIs();
-  }, [user, campanhaFiltro, dataInicio, dataFim, campanhas]);
+  }, [user, dataInicio, dataFim, campanhas]);
   const loadCampanhas = async () => {
     if (!user) return;
     const {
@@ -55,15 +53,9 @@ export default function Dashboard() {
   };
   const loadKPIs = async () => {
     if (!user || campanhas.length === 0) return;
-    let campanhasFiltradas = campanhas;
-
-    // Filtro por campanha específica
-    if (campanhaFiltro !== 'todas') {
-      campanhasFiltradas = campanhas.filter(c => c.id === campanhaFiltro);
-    }
-
+    
     // Filtro por período
-    campanhasFiltradas = campanhasFiltradas.filter(camp => {
+    const campanhasFiltradas = campanhas.filter(camp => {
       const campData = new Date(camp.data_inicio);
       return campData >= startOfDay(dataInicio) && campData <= endOfDay(dataFim);
     });
@@ -110,20 +102,6 @@ export default function Dashboard() {
 
       {/* Filtros */}
       <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-4 sm:mb-6">
-        {/* Filtro de Campanha */}
-        <Select value={campanhaFiltro} onValueChange={setCampanhaFiltro}>
-          <SelectTrigger className="w-full sm:w-64">
-            <Filter className="w-4 h-4 mr-2" />
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="todas">Todas as campanhas</SelectItem>
-            {campanhas.map(camp => <SelectItem key={camp.id} value={camp.id}>
-                {camp.nome_campanha || `Campanha ${camp.id.slice(0, 8)}`}
-              </SelectItem>)}
-          </SelectContent>
-        </Select>
-
         {/* Filtro de Período */}
         <Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
           <PopoverTrigger asChild>
