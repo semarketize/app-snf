@@ -8,7 +8,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { z } from "zod";
 import logoAppSnf from "@/assets/logo-app-snf-2.webp";
+
+// Validation schemas
+const signInSchema = z.object({
+  email: z.string().email("Email inválido").max(255, "Email muito longo"),
+  password: z.string().min(6, "Senha deve ter no mínimo 6 caracteres"),
+});
+
+const signUpSchema = z.object({
+  email: z.string().email("Email inválido").max(255, "Email muito longo"),
+  password: z.string().min(8, "Senha deve ter no mínimo 8 caracteres"),
+  fullName: z.string().min(2, "Nome deve ter no mínimo 2 caracteres").max(100, "Nome muito longo"),
+});
+
+// Safe error messages
+const ERROR_MESSAGES: Record<string, string> = {
+  "Invalid login credentials": "Email ou senha incorretos",
+  "User already registered": "Este email já está cadastrado",
+  "Email not confirmed": "Por favor, confirme seu email antes de fazer login",
+  "Invalid email": "Email inválido",
+};
 
 export default function Auth() {
   const [loading, setLoading] = useState(false);
@@ -20,51 +41,70 @@ export default function Auth() {
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate input
+    try {
+      signInSchema.parse({ email, password });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        toast.error("Dados inválidos", {
+          description: err.errors[0].message,
+        });
+        return;
+      }
+    }
+    
     setLoading(true);
-
+    
     const { error } = await signIn(email, password);
     
     if (error) {
+      const safeMessage = ERROR_MESSAGES[error.message] || "Erro ao fazer login. Tente novamente.";
       toast.error("Erro ao fazer login", {
-        description: error.message === "Invalid login credentials" 
-          ? "Email ou senha incorretos" 
-          : error.message,
+        description: safeMessage,
       });
-    } else {
-      toast.success("Login realizado com sucesso!");
-      navigate("/");
+      setLoading(false);
+      return;
     }
     
-    setLoading(false);
+    toast.success("Login realizado com sucesso!");
+    navigate("/");
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-
-    if (!fullName.trim()) {
-      toast.error("Nome completo é obrigatório");
-      setLoading(false);
-      return;
+    
+    // Validate input
+    try {
+      signUpSchema.parse({ email, password, fullName });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        toast.error("Dados inválidos", {
+          description: err.errors[0].message,
+        });
+        return;
+      }
     }
-
+    
+    setLoading(true);
+    
     const { error } = await signUp(email, password, fullName);
     
     if (error) {
+      const safeMessage = ERROR_MESSAGES[error.message] || "Erro ao criar conta. Tente novamente.";
       toast.error("Erro ao criar conta", {
-        description: error.message === "User already registered" 
-          ? "Este email já está cadastrado" 
-          : error.message,
+        description: safeMessage,
       });
-    } else {
-      toast.success("Conta criada com sucesso!", {
-        description: "Você já pode fazer login",
-      });
-      setEmail("");
-      setPassword("");
-      setFullName("");
+      setLoading(false);
+      return;
     }
     
+    toast.success("Conta criada com sucesso!", {
+      description: "Você já pode fazer login",
+    });
+    setEmail("");
+    setPassword("");
+    setFullName("");
     setLoading(false);
   };
 

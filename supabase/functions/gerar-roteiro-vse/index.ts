@@ -10,7 +10,19 @@ const corsHeaders = {
 
 // Input validation schema
 const requestSchema = z.object({
-  plano: z.object({}).passthrough(), // Allow any plano structure but validate it exists
+  plano: z.object({
+    regiao_atendimento: z.string().optional(),
+    bairro: z.string().optional(),
+    cidade: z.string().optional(),
+    estado: z.string().optional(),
+    endereco: z.string().optional(),
+    nome_empresa: z.string().optional(),
+    tipo_negocio: z.string().optional(),
+    descricao_negocio: z.string().optional(),
+    analise_gerada: z.object({
+      resumo_publico_alvo: z.string().optional(),
+    }).optional(),
+  }).passthrough(),
   tomVoz: z.string().max(100),
   objetivoCTA: z.string().max(100),
 });
@@ -21,7 +33,56 @@ serve(async (req) => {
   }
 
   try {
-    const { plano, tomVoz, objetivoCTA } = await req.json();
+    // Extract and validate user
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Rate limiting check
+    const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+    const { data: recentCalls, error: rateLimitError } = await supabaseClient
+      .from('rate_limits')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('function_name', 'gerar-roteiro-vse')
+      .gte('created_at', oneHourAgo);
+
+    if (!rateLimitError && recentCalls && recentCalls.length >= 20) {
+      return new Response(JSON.stringify({ error: 'Limite de requisições excedido. Tente novamente em 1 hora.' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '3600' },
+      });
+    }
+
+    // Validate input
+    const body = await req.json();
+    const validated = requestSchema.parse(body);
+    const { plano, tomVoz, objetivoCTA } = validated;
+    
+    // Record this API call for rate limiting
+    await supabaseClient.from('rate_limits').insert({
+      user_id: user.id,
+      function_name: 'gerar-roteiro-vse',
+    });
+    
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     
     if (!LOVABLE_API_KEY) {
@@ -207,9 +268,22 @@ IMPORTANTE: O roteiro deve ser ACIONÁVEL imediatamente por qualquer pessoa com 
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (error) {
-    console.error('Erro:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    return new Response(JSON.stringify({ error: errorMessage }), {
+    // Safe server-side logging
+    console.error('Function error:', {
+      function: 'gerar-roteiro-vse',
+      message: error instanceof Error ? error.message : 'Unknown',
+      timestamp: new Date().toISOString(),
+    });
+    
+    // Generic client response
+    if (error instanceof z.ZodError) {
+      return new Response(JSON.stringify({ error: 'Dados inválidos fornecidos' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    
+    return new Response(JSON.stringify({ error: 'Erro ao processar solicitação' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

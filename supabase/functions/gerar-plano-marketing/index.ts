@@ -6,8 +6,23 @@ import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+
+// Input validation schema
+const requestSchema = z.object({
+  dados: z.object({
+    nome_empresa: z.string().min(1).max(200),
+    tipo_negocio: z.string().min(1).max(200),
+    descricao_negocio: z.string().max(2000),
+    regiao_atendimento: z.string().max(300),
+    endereco_completo: z.string().max(500),
+    bairro: z.string().max(100),
+    cidade: z.string().max(100),
+    estado: z.string().max(50),
+    alcance_negocio: z.string().max(100),
+    porte_empresa: z.string().max(50),
+  }),
+});
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -15,7 +30,56 @@ serve(async (req) => {
   }
 
   try {
-    const { dados } = await req.json();
+    // Extract and validate user
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // Rate limiting check
+    const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
+    const { data: recentCalls, error: rateLimitError } = await supabaseClient
+      .from('rate_limits')
+      .select('*')
+      .eq('user_id', user.id)
+      .eq('function_name', 'gerar-plano-marketing')
+      .gte('created_at', oneHourAgo);
+
+    if (!rateLimitError && recentCalls && recentCalls.length >= 5) {
+      return new Response(JSON.stringify({ error: 'Limite de requisições excedido. Tente novamente em 1 hora.' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '3600' },
+      });
+    }
+
+    // Validate input
+    const body = await req.json();
+    const validated = requestSchema.parse(body);
+    const { dados } = validated;
+    
+    // Record this API call for rate limiting
+    await supabaseClient.from('rate_limits').insert({
+      user_id: user.id,
+      function_name: 'gerar-plano-marketing',
+    });
+    
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     
     if (!LOVABLE_API_KEY) {
@@ -156,9 +220,22 @@ IMPORTANTE: Seja conciso mas informativo. Priorize qualidade sobre quantidade.`;
       throw fetchError;
     }
   } catch (error) {
-    console.error('Erro:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-    return new Response(JSON.stringify({ error: errorMessage }), {
+    // Safe server-side logging
+    console.error('Function error:', {
+      function: 'gerar-plano-marketing',
+      message: error instanceof Error ? error.message : 'Unknown',
+      timestamp: new Date().toISOString(),
+    });
+    
+    // Generic client response
+    if (error instanceof z.ZodError) {
+      return new Response(JSON.stringify({ error: 'Dados inválidos fornecidos' }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    
+    return new Response(JSON.stringify({ error: 'Erro ao processar solicitação' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
