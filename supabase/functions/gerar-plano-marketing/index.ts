@@ -53,32 +53,30 @@ serve(async (req) => {
       });
     }
 
-    // Rate limiting check
-    const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
-    const { data: recentCalls, error: rateLimitError } = await supabaseClient
-      .from('rate_limits')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('function_name', 'gerar-plano-marketing')
-      .gte('created_at', oneHourAgo);
-
-    if (!rateLimitError && recentCalls && recentCalls.length >= 5) {
-      return new Response(JSON.stringify({ error: 'Limite de requisições excedido. Tente novamente em 1 hora.' }), {
-        status: 429,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '3600' },
-      });
-    }
-
     // Validate input
     const body = await req.json();
     const validated = requestSchema.parse(body);
     const { dados } = validated;
-    
-    // Record this API call for rate limiting
-    await supabaseClient.from('rate_limits').insert({
-      user_id: user.id,
-      function_name: 'gerar-plano-marketing',
-    });
+
+    // Verificar e consumir crédito
+    const { data: creditConsumed, error: creditError } = await supabaseClient
+      .rpc('consume_credit', {
+        p_user_id: user.id,
+        p_credit_type: 'plano_marketing',
+        p_metadata: { function: 'gerar-plano-marketing' }
+      });
+
+    if (creditError || !creditConsumed) {
+      console.error('Erro ao consumir crédito:', creditError);
+      return new Response(JSON.stringify({ 
+        error: 'Você atingiu o limite mensal de planos de marketing. Compre mais créditos ou aguarde o próximo ciclo.',
+        code: 'INSUFFICIENT_CREDITS',
+        credit_type: 'plano_marketing'
+      }), {
+        status: 402,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     

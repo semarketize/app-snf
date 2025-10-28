@@ -47,6 +47,42 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string | null
+          credit_type: string
+          description: string | null
+          id: string
+          metadata: Json | null
+          transaction_type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string | null
+          credit_type: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          transaction_type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string | null
+          credit_type?: string
+          description?: string | null
+          id?: string
+          metadata?: Json | null
+          transaction_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       fanometro: {
         Row: {
           alcance: number
@@ -287,6 +323,39 @@ export type Database = {
         }
         Relationships: []
       }
+      user_credits: {
+        Row: {
+          created_at: string | null
+          credit_type: string
+          credits_remaining: number
+          credits_total: number
+          id: string
+          reset_date: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          credit_type: string
+          credits_remaining?: number
+          credits_total?: number
+          id?: string
+          reset_date: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          credit_type?: string
+          credits_remaining?: number
+          credits_total?: number
+          id?: string
+          reset_date?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
@@ -361,6 +430,10 @@ export type Database = {
     }
     Functions: {
       cleanup_old_rate_limits: { Args: never; Returns: undefined }
+      consume_credit: {
+        Args: { p_credit_type: string; p_metadata?: Json; p_user_id: string }
+        Returns: boolean
+      }
       decrypt_pii: {
         Args: { ciphertext: string; encryption_key: string }
         Returns: string
@@ -376,6 +449,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      initialize_user_credits: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      reset_monthly_credits: { Args: never; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

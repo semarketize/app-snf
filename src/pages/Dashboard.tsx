@@ -16,6 +16,7 @@ import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { pt } from "date-fns/locale";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import clubeBg from "@/assets/clube-bg.webp";
+import CreditBalance from "@/components/CreditBalance";
 export default function Dashboard() {
   const {
     user

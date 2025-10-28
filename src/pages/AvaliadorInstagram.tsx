@@ -12,6 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { formatAvaliacaoInstagramForPDF } from "@/lib/pdfExport";
+import InsufficientCreditsDialog from "@/components/InsufficientCreditsDialog";
 
 interface ExtractedData {
   nome_usuario: string;
@@ -45,6 +46,7 @@ export default function AvaliadorInstagram() {
   const [showLoadingModal, setShowLoadingModal] = useState(false);
   const [selectedAvaliacao, setSelectedAvaliacao] = useState<any>(null);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [showCreditModal, setShowCreditModal] = useState(false);
 
   useEffect(() => {
     loadHistorico();
@@ -171,7 +173,14 @@ export default function AvaliadorInstagram() {
           body: { imageBase64: base64Image }
         });
 
-        if (error) throw error;
+        if (error) {
+          if (error.context?.code === 'INSUFFICIENT_CREDITS') {
+            setShowLoadingModal(false);
+            setShowCreditModal(true);
+            return;
+          }
+          throw error;
+        }
 
         const extracted: ExtractedData = data.extracted;
         const calculatedScores = calculateScores(extracted);

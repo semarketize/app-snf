@@ -14,6 +14,7 @@ import AvaliadorInstagram from "./pages/AvaliadorInstagram";
 import Fanometro from "./pages/Fanometro";
 import GeradorCampanha from "./pages/GeradorCampanha";
 import Perfil from "./pages/Perfil";
+import ComprarCreditos from "./pages/ComprarCreditos";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -44,6 +45,7 @@ const App = () => (
               <Route path="/fanometro" element={<Fanometro />} />
               <Route path="/gerador-campanha" element={<GeradorCampanha />} />
               <Route path="/perfil" element={<Perfil />} />
+              <Route path="/comprar-creditos" element={<ComprarCreditos />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

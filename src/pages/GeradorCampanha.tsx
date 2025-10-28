@@ -16,6 +16,7 @@ import { exportToPDF, formatRoteiroVSEForPDF } from "@/lib/pdfExport";
 import { VSE_TOM_VOZ_OPTIONS, VSE_CTA_OPTIONS, VSE_VALIDATION_RULES, getTomVozLabel } from "@/lib/vseConstants";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import InsufficientCreditsDialog from "@/components/InsufficientCreditsDialog";
 
 export default function GeradorCampanha() {
   const { user } = useAuth();
@@ -33,6 +34,7 @@ export default function GeradorCampanha() {
   const [editedRoteiro, setEditedRoteiro] = useState<any>(null);
   const [qualityBadges, setQualityBadges] = useState<string[]>([]);
   const [showLoadingModal, setShowLoadingModal] = useState(false);
+  const [showCreditModal, setShowCreditModal] = useState(false);
 
   useEffect(() => {
     loadPlanos();
@@ -121,7 +123,14 @@ export default function GeradorCampanha() {
         body: { plano, tomVoz, objetivoCTA }
       });
 
-      if (error) throw error;
+      if (error) {
+        if (error.context?.code === 'INSUFFICIENT_CREDITS') {
+          setShowLoadingModal(false);
+          setShowCreditModal(true);
+          return;
+        }
+        throw error;
+      }
 
       // Validar roteiro gerado
       const badges = validateRoteiro(data.roteiro);

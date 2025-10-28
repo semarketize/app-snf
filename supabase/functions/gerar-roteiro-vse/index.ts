@@ -56,32 +56,30 @@ serve(async (req) => {
       });
     }
 
-    // Rate limiting check
-    const oneHourAgo = new Date(Date.now() - 3600000).toISOString();
-    const { data: recentCalls, error: rateLimitError } = await supabaseClient
-      .from('rate_limits')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('function_name', 'gerar-roteiro-vse')
-      .gte('created_at', oneHourAgo);
-
-    if (!rateLimitError && recentCalls && recentCalls.length >= 20) {
-      return new Response(JSON.stringify({ error: 'Limite de requisições excedido. Tente novamente em 1 hora.' }), {
-        status: 429,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Retry-After': '3600' },
-      });
-    }
-
     // Validate input
     const body = await req.json();
     const validated = requestSchema.parse(body);
     const { plano, tomVoz, objetivoCTA } = validated;
-    
-    // Record this API call for rate limiting
-    await supabaseClient.from('rate_limits').insert({
-      user_id: user.id,
-      function_name: 'gerar-roteiro-vse',
-    });
+
+    // Verificar e consumir crédito
+    const { data: creditConsumed, error: creditError } = await supabaseClient
+      .rpc('consume_credit', {
+        p_user_id: user.id,
+        p_credit_type: 'campanha_vse',
+        p_metadata: { function: 'gerar-roteiro-vse' }
+      });
+
+    if (creditError || !creditConsumed) {
+      console.error('Erro ao consumir crédito:', creditError);
+      return new Response(JSON.stringify({ 
+        error: 'Você atingiu o limite mensal de campanhas VSE. Compre mais créditos ou aguarde o próximo ciclo.',
+        code: 'INSUFFICIENT_CREDITS',
+        credit_type: 'campanha_vse'
+      }), {
+        status: 402,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     

@@ -36,6 +36,7 @@ import {
   AlertTriangle,
   Shield
 } from "lucide-react";
+import InsufficientCreditsDialog from "@/components/InsufficientCreditsDialog";
 
 interface FormData {
   nome_empresa: string;
@@ -64,6 +65,8 @@ export default function PlanoMarketing() {
   const [etapaAtual, setEtapaAtual] = useState(1);
   const [viewMode, setViewMode] = useState<'form' | 'history'>('form');
   const abortControllerRef = useRef<AbortController | null>(null);
+  const [showCreditModal, setShowCreditModal] = useState(false);
+  const [insufficientCreditType, setInsufficientCreditType] = useState("");
   const [formData, setFormData] = useState<FormData>({
     nome_empresa: "",
     tipo_negocio: "",
