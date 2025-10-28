@@ -320,33 +320,29 @@ export default function PlanoMarketingDetalhes() {
                       </div>
                     </CardHeader>
                     
-                    <CardContent className="space-y-3">
-                      {/* Principais Características */}
+                    <CardContent className="space-y-4">
+                      {/* Perfil resumido */}
                       {persona.caracteristicas && persona.caracteristicas.length > 0 && (
-                        <div>
-                          <p className="text-xs font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
-                            Perfil
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {persona.caracteristicas.slice(0, 3).map((c: string, i: number) => (
-                              <Badge key={i} variant="secondary" className="text-xs">
-                                {c.length > 30 ? c.substring(0, 30) + '...' : c}
-                              </Badge>
-                            ))}
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2 text-blue-600">
+                            <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                            <span className="font-medium text-sm">Como é</span>
                           </div>
+                          <p className="text-sm leading-relaxed pl-6">
+                            {persona.caracteristicas.slice(0, 2).join('. ')}.
+                          </p>
                         </div>
                       )}
                       
-                      {/* Principal Dor */}
+                      {/* Necessidade principal */}
                       {persona.dores && persona.dores.length > 0 && (
-                        <div>
-                          <p className="text-xs font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
-                            <AlertCircle className="h-3.5 w-3.5 text-red-600" />
-                            Principal Desafio
-                          </p>
-                          <p className="text-sm text-muted-foreground leading-relaxed">
-                            {persona.dores[0].length > 80 ? persona.dores[0].substring(0, 80) + '...' : persona.dores[0]}
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2 text-red-600">
+                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                            <span className="font-medium text-sm">O que precisa</span>
+                          </div>
+                          <p className="text-sm leading-relaxed pl-6">
+                            {persona.dores[0]}
                           </p>
                         </div>
                       )}
