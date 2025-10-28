@@ -6,9 +6,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, Plus, TrendingUp, Users, Eye, DollarSign, Trash2, Edit, Download } from "lucide-react";
+import { Loader2, Plus, TrendingUp, Users, Eye, DollarSign, Trash2, Edit, Download, BarChart3, Target, Calendar, Video } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { exportToCSV, formatFanometroForCSV } from "@/lib/csvExport";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Separator } from "@/components/ui/separator";
 
 interface CampanhaData {
   id?: string;
@@ -206,12 +209,25 @@ export default function Fanometro() {
   const avgCustoVisita = campanhas.length > 0 ? totals.custo_visita / campanhas.length : 0;
   const avgCPM = campanhas.length > 0 ? totals.cpm / campanhas.length : 0;
 
+  const getPerformanceBadge = (custoSeguidor: number) => {
+    if (custoSeguidor <= 1) return { text: "Excelente", variant: "default" as const };
+    if (custoSeguidor <= 3) return { text: "Bom", variant: "secondary" as const };
+    return { text: "Pode Melhorar", variant: "outline" as const };
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Fãdômetro</h1>
-          <p className="text-muted-foreground">Analise a performance das suas campanhas de VSE</p>
+    <div className="container mx-auto space-y-8 max-w-7xl py-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+              <BarChart3 className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Fãnômetro</h1>
+              <p className="text-muted-foreground">Monitore suas campanhas de VSE</p>
+            </div>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => formatFanometroForCSV(campanhas)} disabled={campanhas.length === 0}>
@@ -240,128 +256,183 @@ export default function Fanometro() {
             </DialogTrigger>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{editingId ? "Editar Campanha" : "Nova Campanha"}</DialogTitle>
-              <DialogDescription>Preencha os dados da sua campanha VSE</DialogDescription>
+              <DialogTitle className="flex items-center gap-2">
+                <Target className="h-5 w-5 text-primary" />
+                {editingId ? "Editar Campanha" : "Nova Campanha"}
+              </DialogTitle>
+              <DialogDescription>Preencha os dados da sua campanha de VSE para análise de performance</DialogDescription>
             </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2">
-                  <Label htmlFor="nome_campanha">Nome da Campanha *</Label>
-                  <Input
-                    id="nome_campanha"
-                    value={formData.nome_campanha}
-                    onChange={(e) => setFormData({ ...formData, nome_campanha: e.target.value })}
-                    required
-                  />
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Informações Básicas */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <div className="w-1 h-4 bg-primary rounded-full" />
+                  Informações Básicas
                 </div>
-                <div className="md:col-span-2">
-                  <Label htmlFor="link_vse">Link do VSE</Label>
-                  <Input
-                    id="link_vse"
-                    type="url"
-                    value={formData.link_vse}
-                    onChange={(e) => setFormData({ ...formData, link_vse: e.target.value })}
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="md:col-span-2">
+                    <Label htmlFor="nome_campanha">Nome da Campanha *</Label>
+                    <Input
+                      id="nome_campanha"
+                      placeholder="Ex: Campanha Black Friday 2024"
+                      value={formData.nome_campanha}
+                      onChange={(e) => setFormData({ ...formData, nome_campanha: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Label htmlFor="link_vse">Link do VSE</Label>
+                    <Input
+                      id="link_vse"
+                      type="url"
+                      placeholder="https://..."
+                      value={formData.link_vse}
+                      onChange={(e) => setFormData({ ...formData, link_vse: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="data_inicio">Data de Início *</Label>
+                    <Input
+                      id="data_inicio"
+                      type="date"
+                      value={formData.data_inicio}
+                      onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="data_termino">Data de Término</Label>
+                    <Input
+                      id="data_termino"
+                      type="date"
+                      value={formData.data_termino}
+                      onChange={(e) => setFormData({ ...formData, data_termino: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="investimento">Investimento (R$) *</Label>
+                    <Input
+                      id="investimento"
+                      type="number"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={formData.investimento}
+                      onChange={(e) => setFormData({ ...formData, investimento: parseFloat(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label htmlFor="data_inicio">Data de Início *</Label>
-                  <Input
-                    id="data_inicio"
-                    type="date"
-                    value={formData.data_inicio}
-                    onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })}
-                    required
-                  />
+              </div>
+
+              {/* Métricas de Performance */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <div className="w-1 h-4 bg-primary rounded-full" />
+                  Métricas de Performance
                 </div>
-                <div>
-                  <Label htmlFor="data_termino">Data de Término</Label>
-                  <Input
-                    id="data_termino"
-                    type="date"
-                    value={formData.data_termino}
-                    onChange={(e) => setFormData({ ...formData, data_termino: e.target.value })}
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="alcance">Alcance *</Label>
+                    <Input
+                      id="alcance"
+                      type="number"
+                      placeholder="0"
+                      value={formData.alcance}
+                      onChange={(e) => setFormData({ ...formData, alcance: parseInt(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="impressoes_totais">Impressões Totais *</Label>
+                    <Input
+                      id="impressoes_totais"
+                      type="number"
+                      placeholder="0"
+                      value={formData.impressoes_totais}
+                      onChange={(e) => setFormData({ ...formData, impressoes_totais: parseInt(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <Label htmlFor="visualizacoes_video" className="flex items-center gap-2">
+                      <Video className="h-4 w-4" />
+                      Visualizações do Vídeo *
+                    </Label>
+                    <Input
+                      id="visualizacoes_video"
+                      type="number"
+                      placeholder="0"
+                      value={formData.visualizacoes_video}
+                      onChange={(e) => setFormData({ ...formData, visualizacoes_video: parseInt(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
                 </div>
-                <div>
-                  <Label htmlFor="investimento">Investimento (R$) *</Label>
-                  <Input
-                    id="investimento"
-                    type="number"
-                    step="0.01"
-                    value={formData.investimento}
-                    onChange={(e) => setFormData({ ...formData, investimento: parseFloat(e.target.value) || 0 })}
-                    required
-                  />
+              </div>
+
+              {/* Crescimento */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <div className="w-1 h-4 bg-primary rounded-full" />
+                  Crescimento do Perfil
                 </div>
-                <div>
-                  <Label htmlFor="alcance">Alcance *</Label>
-                  <Input
-                    id="alcance"
-                    type="number"
-                    value={formData.alcance}
-                    onChange={(e) => setFormData({ ...formData, alcance: parseInt(e.target.value) || 0 })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="impressoes_totais">Impressões Totais *</Label>
-                  <Input
-                    id="impressoes_totais"
-                    type="number"
-                    value={formData.impressoes_totais}
-                    onChange={(e) => setFormData({ ...formData, impressoes_totais: parseInt(e.target.value) || 0 })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="visualizacoes_video">Visualizações do Vídeo *</Label>
-                  <Input
-                    id="visualizacoes_video"
-                    type="number"
-                    value={formData.visualizacoes_video}
-                    onChange={(e) => setFormData({ ...formData, visualizacoes_video: parseInt(e.target.value) || 0 })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="visitas_perfil_antes">Visitas ao Perfil (Antes) *</Label>
-                  <Input
-                    id="visitas_perfil_antes"
-                    type="number"
-                    value={formData.visitas_perfil_antes}
-                    onChange={(e) => setFormData({ ...formData, visitas_perfil_antes: parseInt(e.target.value) || 0 })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="visitas_perfil_depois">Visitas ao Perfil (Depois) *</Label>
-                  <Input
-                    id="visitas_perfil_depois"
-                    type="number"
-                    value={formData.visitas_perfil_depois}
-                    onChange={(e) => setFormData({ ...formData, visitas_perfil_depois: parseInt(e.target.value) || 0 })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="seguidores_antes">Seguidores (Antes) *</Label>
-                  <Input
-                    id="seguidores_antes"
-                    type="number"
-                    value={formData.seguidores_antes}
-                    onChange={(e) => setFormData({ ...formData, seguidores_antes: parseInt(e.target.value) || 0 })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="seguidores_depois">Seguidores (Depois) *</Label>
-                  <Input
-                    id="seguidores_depois"
-                    type="number"
-                    value={formData.seguidores_depois}
-                    onChange={(e) => setFormData({ ...formData, seguidores_depois: parseInt(e.target.value) || 0 })}
-                    required
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="visitas_perfil_antes" className="flex items-center gap-2">
+                      <Eye className="h-4 w-4" />
+                      Visitas ao Perfil (Antes) *
+                    </Label>
+                    <Input
+                      id="visitas_perfil_antes"
+                      type="number"
+                      placeholder="0"
+                      value={formData.visitas_perfil_antes}
+                      onChange={(e) => setFormData({ ...formData, visitas_perfil_antes: parseInt(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="visitas_perfil_depois" className="flex items-center gap-2">
+                      <Eye className="h-4 w-4" />
+                      Visitas ao Perfil (Depois) *
+                    </Label>
+                    <Input
+                      id="visitas_perfil_depois"
+                      type="number"
+                      placeholder="0"
+                      value={formData.visitas_perfil_depois}
+                      onChange={(e) => setFormData({ ...formData, visitas_perfil_depois: parseInt(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="seguidores_antes" className="flex items-center gap-2">
+                      <Users className="h-4 w-4" />
+                      Seguidores (Antes) *
+                    </Label>
+                    <Input
+                      id="seguidores_antes"
+                      type="number"
+                      placeholder="0"
+                      value={formData.seguidores_antes}
+                      onChange={(e) => setFormData({ ...formData, seguidores_antes: parseInt(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="seguidores_depois" className="flex items-center gap-2">
+                      <Users className="h-4 w-4" />
+                      Seguidores (Depois) *
+                    </Label>
+                    <Input
+                      id="seguidores_depois"
+                      type="number"
+                      placeholder="0"
+                      value={formData.seguidores_depois}
+                      onChange={(e) => setFormData({ ...formData, seguidores_depois: parseInt(e.target.value) || 0 })}
+                      required
+                    />
+                  </div>
                 </div>
               </div>
               <Button type="submit" className="w-full">
@@ -373,93 +444,179 @@ export default function Fanometro() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Investido</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary/10 to-transparent rounded-full -mr-16 -mt-16" />
+          <CardHeader className="flex flex-row items-center justify-between pb-2 relative">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Investido</CardTitle>
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <DollarSign className="h-5 w-5 text-primary" />
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">R$ {totals.investimento.toFixed(2)}</div>
+          <CardContent className="relative">
+            <div className="text-3xl font-bold">R$ {totals.investimento.toFixed(2)}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              {campanhas.length} {campanhas.length === 1 ? 'campanha' : 'campanhas'}
+            </p>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Seguidores Ganhos</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-green-500/10 to-transparent rounded-full -mr-16 -mt-16" />
+          <CardHeader className="flex flex-row items-center justify-between pb-2 relative">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Seguidores Ganhos</CardTitle>
+            <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+              <Users className="h-5 w-5 text-green-600" />
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totals.crescimento}</div>
-            <p className="text-xs text-muted-foreground">Custo médio: R$ {avgCustoSeguidor.toFixed(2)}</p>
+          <CardContent className="relative">
+            <div className="text-3xl font-bold text-green-600">+{totals.crescimento}</div>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge variant="secondary" className="text-xs">
+                CPF: R$ {avgCustoSeguidor.toFixed(2)}
+              </Badge>
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Visitas Ganhas</CardTitle>
-            <Eye className="h-4 w-4 text-muted-foreground" />
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-500/10 to-transparent rounded-full -mr-16 -mt-16" />
+          <CardHeader className="flex flex-row items-center justify-between pb-2 relative">
+            <CardTitle className="text-sm font-medium text-muted-foreground">Visitas Ganhas</CardTitle>
+            <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+              <Eye className="h-5 w-5 text-blue-600" />
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totals.visitas}</div>
-            <p className="text-xs text-muted-foreground">Custo médio: R$ {avgCustoVisita.toFixed(2)}</p>
+          <CardContent className="relative">
+            <div className="text-3xl font-bold text-blue-600">{totals.visitas}</div>
+            <div className="flex items-center gap-2 mt-1">
+              <Badge variant="secondary" className="text-xs">
+                CPV: R$ {avgCustoVisita.toFixed(2)}
+              </Badge>
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {campanhas.map((campanha) => (
-          <Card key={campanha.id}>
-            <CardHeader>
-              <CardTitle className="text-base">{campanha.nome_campanha}</CardTitle>
-              <CardDescription>
-                {new Date(campanha.data_inicio).toLocaleDateString('pt-BR')}
-                {campanha.data_termino && ` - ${new Date(campanha.data_termino).toLocaleDateString('pt-BR')}`}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Investimento:</span>
-                <span className="font-semibold">R$ {campanha.investimento.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Crescimento:</span>
-                <span className="font-semibold text-green-600">+{campanha.crescimento_total || 0} seguidores</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">CPF:</span>
-                <span className="font-semibold">R$ {(campanha.custo_por_seguidor || 0).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">CPM:</span>
-                <span className="font-semibold">R$ {(campanha.cpm || 0).toFixed(2)}</span>
-              </div>
-              <div className="flex gap-2 mt-4">
-                <Button size="sm" variant="outline" onClick={() => handleEdit(campanha)} className="flex-1">
-                  <Edit className="h-4 w-4 mr-1" />
-                  Editar
-                </Button>
-                <Button size="sm" variant="destructive" onClick={() => handleDelete(campanha.id)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {/* Campaigns Grid */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <Card key={i}>
+              <CardHeader>
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-1/2 mt-2" />
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-10 w-full mt-4" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : campanhas.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {campanhas.map((campanha) => {
+            const performanceBadge = getPerformanceBadge(campanha.custo_por_seguidor || 0);
+            const crescimento = campanha.crescimento_total || 0;
+            
+            return (
+              <Card key={campanha.id} className="hover:shadow-lg transition-shadow duration-300">
+                <CardHeader className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle className="text-lg line-clamp-2">{campanha.nome_campanha}</CardTitle>
+                    <Badge variant={performanceBadge.variant} className="shrink-0">
+                      {performanceBadge.text}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Calendar className="h-4 w-4" />
+                    <span>
+                      {new Date(campanha.data_inicio).toLocaleDateString('pt-BR')}
+                      {campanha.data_termino && ` - ${new Date(campanha.data_termino).toLocaleDateString('pt-BR')}`}
+                    </span>
+                  </div>
+                </CardHeader>
+                
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                      <div className="flex items-center gap-2">
+                        <DollarSign className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground">Investimento</span>
+                      </div>
+                      <span className="font-semibold">R$ {campanha.investimento.toFixed(2)}</span>
+                    </div>
+                    
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-green-500/5">
+                      <div className="flex items-center gap-2">
+                        <Users className="h-4 w-4 text-green-600" />
+                        <span className="text-sm text-muted-foreground">Crescimento</span>
+                      </div>
+                      <span className="font-semibold text-green-600">+{crescimento}</span>
+                    </div>
+                    
+                    <Separator />
+                    
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="space-y-1">
+                        <span className="text-muted-foreground text-xs">CPF</span>
+                        <p className="font-semibold">R$ {(campanha.custo_por_seguidor || 0).toFixed(2)}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-muted-foreground text-xs">CPM</span>
+                        <p className="font-semibold">R$ {(campanha.cpm || 0).toFixed(2)}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-muted-foreground text-xs">Visitas</span>
+                        <p className="font-semibold">{campanha.visitas_perfil_depois - campanha.visitas_perfil_antes}</p>
+                      </div>
+                      <div className="space-y-1">
+                        <span className="text-muted-foreground text-xs">Alcance</span>
+                        <p className="font-semibold">{campanha.alcance.toLocaleString('pt-BR')}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-2 pt-2">
+                    <Button size="sm" variant="outline" onClick={() => handleEdit(campanha)} className="flex-1">
+                      <Edit className="h-3.5 w-3.5 mr-1.5" />
+                      Editar
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => handleDelete(campanha.id)}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      ) : null}
 
       {campanhas.length === 0 && !loading && (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">Nenhuma campanha cadastrada ainda. Clique em "Nova Campanha" para começar.</p>
+        <Card className="border-dashed">
+          <CardContent className="py-16 text-center">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                <BarChart3 className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="font-semibold text-lg">Nenhuma campanha ainda</h3>
+                <p className="text-muted-foreground max-w-md">
+                  Comece a monitorar suas campanhas de VSE criando sua primeira campanha
+                </p>
+              </div>
+              <Button onClick={() => { setEditingId(null); setDialogOpen(true); }} className="mt-2">
+                <Plus className="mr-2 h-4 w-4" />
+                Criar primeira campanha
+              </Button>
+            </div>
           </CardContent>
         </Card>
-      )}
-
-      {loading && (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
       )}
     </div>
   );
