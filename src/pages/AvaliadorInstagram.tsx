@@ -591,33 +591,52 @@ export default function AvaliadorInstagram() {
       </Card>
 
       {/* Loading Modal */}
-      {/* Loading Modal */}
+      {/* Loading Modal - não pode ser fechado durante análise */}
       <Dialog open={showLoadingModal} onOpenChange={() => {}}>
-        <DialogContent className="sm:max-w-md" onPointerDownOutside={(e) => e.preventDefault()}>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-center justify-center">
-              <Loader2 className="h-5 w-5 animate-spin text-primary" />
+        <DialogContent 
+          className="sm:max-w-md" 
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+        >
+          <DialogHeader className="space-y-3">
+            <DialogTitle className="flex items-center gap-2 justify-center text-xl">
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
               Analisando seu perfil
             </DialogTitle>
-            <DialogDescription className="text-center">
+            <DialogDescription className="text-center text-base">
               Aguarde enquanto nossa IA avalia todos os aspectos do seu perfil
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-6">
+          
+          <div className="space-y-6 py-6">
             <div className="flex flex-col items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">
-                <Instagram className="h-8 w-8 text-primary animate-pulse" />
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-pink-500/30 to-purple-500/30 blur-xl animate-pulse" />
+                <div className="relative w-20 h-20 rounded-full bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center border-2 border-primary/20">
+                  <Instagram className="h-10 w-10 text-primary animate-pulse" />
+                </div>
               </div>
+              
               <div className="text-center space-y-2">
-                <p className="text-sm font-medium">Processando sua imagem...</p>
-                <p className="text-xs text-muted-foreground">
-                  Extraindo dados e calculando pontuações
+                <p className="text-base font-semibold">Processando imagem</p>
+                <p className="text-sm text-muted-foreground">
+                  Nossa IA está extraindo informações do seu perfil
                 </p>
               </div>
             </div>
-            <Progress value={50} className="h-2" />
-            <p className="text-xs text-center text-muted-foreground">
-              Isso pode levar alguns segundos
+            
+            <div className="space-y-2">
+              <Progress value={50} className="h-2" />
+              <div className="flex items-center justify-center gap-1">
+                <div className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
+                <div className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
+                <div className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+            </div>
+            
+            <p className="text-xs text-center text-muted-foreground font-medium">
+              Isso pode levar alguns segundos...
             </p>
           </div>
         </DialogContent>
