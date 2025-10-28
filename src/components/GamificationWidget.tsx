@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
-import { Trophy, Star, Lock, ChevronRight } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Trophy, Lock, Target } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { CircularProgress } from "./CircularProgress";
+import { motion } from "framer-motion";
 
 interface Achievement {
   id: string;
@@ -70,11 +72,12 @@ const achievements: Achievement[] = [
 
 export function GamificationWidget() {
   const { user } = useAuth();
-  const [showModal, setShowModal] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentFollowers, setCurrentFollowers] = useState(0);
   const [currentAchievement, setCurrentAchievement] = useState<Achievement>(achievements[0]);
-  const [nextAchievement, setNextAchievement] = useState<Achievement>(achievements[1]);
+  const [nextAchievement, setNextAchievement] = useState<Achievement | null>(achievements[1]);
   const [progress, setProgress] = useState(0);
+  const [instagramHandle, setInstagramHandle] = useState<string>("");
 
   useEffect(() => {
     if (user) {
@@ -85,10 +88,10 @@ export function GamificationWidget() {
   const loadFollowersData = async () => {
     if (!user) return;
 
-    // Buscar seguidores iniciais do perfil
+    // Buscar seguidores iniciais do perfil e handle do Instagram
     const { data: profileData } = await supabase
       .from('profiles')
-      .select('seguidores_iniciais')
+      .select('seguidores_iniciais, instagram_handle')
       .eq('id', user.id)
       .single();
 
@@ -106,18 +109,19 @@ export function GamificationWidget() {
 
     const total = iniciais + crescimento;
     setCurrentFollowers(total);
+    setInstagramHandle(profileData?.instagram_handle || "");
     updateAchievements(total);
   };
 
   const updateAchievements = (followers: number) => {
     // Encontrar conquista atual
     let current = achievements[0];
-    let next = achievements[1];
+    let next: Achievement | null = achievements[1];
 
     for (let i = achievements.length - 1; i >= 0; i--) {
       if (followers >= achievements[i].requiredFollowers) {
         current = achievements[i];
-        next = achievements[i + 1] || achievements[i];
+        next = achievements[i + 1] || null;
         break;
       }
     }
@@ -126,7 +130,7 @@ export function GamificationWidget() {
     setNextAchievement(next);
 
     // Calcular progresso
-    if (current.id === next.id) {
+    if (!next || current.id === next.id) {
       setProgress(100);
     } else {
       const progressValue = 
@@ -136,79 +140,130 @@ export function GamificationWidget() {
     }
   };
 
+  const formatarNumero = (num: number): string => {
+    if (num >= 1000000) {
+      return (num / 1000000).toFixed(1).replace('.0', '') + 'M';
+    }
+    if (num >= 1000) {
+      return (num / 1000).toFixed(1).replace('.0', '') + 'K';
+    }
+    return num.toLocaleString('pt-BR');
+  };
+
+  const getBadgeColor = (achievementId: string) => {
+    const colors: Record<string, string> = {
+      backstage: 'border-gray-300 bg-gray-100 text-gray-700',
+      spotlight: 'border-yellow-300 bg-yellow-100 text-yellow-700',
+      broadway: 'border-purple-300 bg-purple-100 text-purple-700',
+      oscar: 'border-amber-300 bg-amber-100 text-amber-700',
+      blockbuster: 'border-red-300 bg-red-100 text-red-700',
+      legend: 'border-indigo-300 bg-gradient-to-r from-purple-100 to-pink-100 text-indigo-700',
+    };
+    return colors[achievementId] || colors.backstage;
+  };
+
   const isAchievementUnlocked = (achievement: Achievement) => {
     return currentFollowers >= achievement.requiredFollowers;
   };
 
   return (
     <>
-      <Card className="bg-gradient-gamification border-2 border-purple-200/50 dark:border-purple-800/50">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Trophy className="h-5 w-5 text-yellow-500" />
-            Sua Evolução
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Badge atual */}
-          <div className="text-center">
-            <div className={`inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br ${currentAchievement.color} shadow-elegant relative group hover:scale-105 transition-transform`}>
-              <span className="text-5xl">{currentAchievement.icon}</span>
-              <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-pink-400 to-purple-400 rounded-full opacity-0 group-hover:opacity-30 blur transition-opacity">
-              </div>
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className="absolute text-yellow-400 opacity-0 group-hover:opacity-100 transition-opacity animate-pulse"
-                  style={{
-                    top: `${Math.random() * 100}%`,
-                    left: `${Math.random() * 100}%`,
-                    animationDelay: `${i * 0.2}s`,
-                  }}
-                  size={12}
-                />
-              ))}
-            </div>
-            <h3 className="font-bold text-lg mt-3">{currentAchievement.name}</h3>
-            <p className="text-xs text-muted-foreground">{currentAchievement.description}</p>
+      <Card className="w-full max-w-[320px] xl:max-w-[320px] bg-white dark:bg-card border-border">
+        <CardContent className="p-4">
+          {/* NÍVEL 1: Header do Widget */}
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-gray-900 dark:text-foreground text-xl font-semibold">
+              Sua Evolução
+            </h3>
+            <Badge 
+              variant="outline" 
+              className={`text-xs font-medium ${getBadgeColor(currentAchievement.id)}`}
+            >
+              {currentAchievement.name}
+            </Badge>
           </div>
 
-          {/* Seguidores */}
-          <div className="text-center py-3 bg-background/50 rounded-lg">
-            <p className="text-sm text-muted-foreground">Seguidores Atuais</p>
-            <p className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              {currentFollowers.toLocaleString('pt-BR')}
+          {/* NÍVEL 2: Círculo de Progresso */}
+          <div className="flex justify-center mb-4">
+            <CircularProgress 
+              progress={progress} 
+              avatarUrl="/placeholder.svg"
+            />
+          </div>
+
+          {/* NÍVEL 3: Informações do Usuário */}
+          <div className="text-center mb-4">
+            {/* A) Número de Seguidores */}
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.3 }}
+              className="text-blue-700 dark:text-primary mb-1 font-bold text-3xl"
+            >
+              {formatarNumero(currentFollowers)}
+            </motion.div>
+
+            {/* B) Label "Seguidores Atuais" */}
+            <p className="text-sm text-gray-500 dark:text-muted-foreground">
+              Seguidores Atuais
             </p>
+
+            {/* C) Handle do Instagram (Condicional) */}
+            {instagramHandle && (
+              <p className="text-xs text-gray-400 dark:text-muted-foreground mt-1">
+                @{instagramHandle}
+              </p>
+            )}
           </div>
 
-          {/* Progresso */}
-          {currentAchievement.id !== nextAchievement.id && (
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Próxima conquista</span>
-                <span>{nextAchievement.requiredFollowers.toLocaleString('pt-BR')}</span>
+          {/* NÍVEL 4: Card de Progresso para Próxima Conquista */}
+          {nextAchievement && (
+            <div className="bg-gray-50 dark:bg-muted p-3 rounded-lg border border-gray-200 dark:border-border mb-4 text-left">
+              {/* A) Header do Card */}
+              <div className="flex items-center justify-start gap-2 mb-2">
+                <Target 
+                  className="w-4 h-4 text-green-600 dark:text-success animate-pulse drop-shadow-sm" 
+                  style={{
+                    filter: 'drop-shadow(0 0 4px rgba(34, 197, 94, 0.4))',
+                    animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                  }} 
+                />
+                <span className="text-sm font-medium text-gray-700 dark:text-foreground">
+                  Você está conseguindo!
+                </span>
               </div>
-              <Progress value={progress} className="h-2" />
-              <p className="text-xs text-center text-muted-foreground">
-                Faltam {(nextAchievement.requiredFollowers - currentFollowers).toLocaleString('pt-BR')} seguidores
+
+              {/* B) Barra de Progresso */}
+              <Progress value={progress} className="h-1.5 mb-2" />
+
+              {/* C) Texto de Meta */}
+              <p className="text-xs text-gray-500 dark:text-muted-foreground">
+                Faltam{' '}
+                <span className="text-blue-700 dark:text-primary font-bold">
+                  {formatarNumero(nextAchievement.requiredFollowers - currentFollowers)}
+                </span>
+                {' '}para a conquista{' '}
+                <span className="font-bold text-gray-700 dark:text-foreground">
+                  {nextAchievement.name}
+                </span>!
               </p>
             </div>
           )}
 
-          {/* Botão */}
+          {/* NÍVEL 5: Botão "Ver próximas conquistas" */}
           <Button
-            variant="outline"
-            className="w-full group"
-            onClick={() => setShowModal(true)}
+            onClick={() => setIsModalOpen(true)}
+            variant="ghost"
+            className="w-full bg-slate-100 hover:bg-slate-200/80 dark:bg-secondary dark:hover:bg-secondary/80 text-slate-600 dark:text-secondary-foreground font-semibold transition-colors duration-300"
           >
+            <Trophy className="w-4 h-4 mr-2 text-slate-500 dark:text-muted-foreground" />
             Ver próximas conquistas
-            <ChevronRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </CardContent>
       </Card>
 
       {/* Modal com todas as conquistas */}
-      <Dialog open={showModal} onOpenChange={setShowModal}>
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
