@@ -340,20 +340,27 @@ export default function Dashboard() {
           </div>
 
           {/* Portal de Aulas */}
-          <Card className="bg-gradient-hero text-white overflow-hidden relative">
-            <div className="absolute inset-0 bg-black/20" />
-            <CardHeader className="relative z-10">
-              <div className="flex items-center gap-2 mb-2">
-                <GraduationCap className="w-8 h-8" />
-                <CardTitle className="text-2xl">Acesse o Portal de Aulas</CardTitle>
+          <Card className="bg-gradient-to-br from-[#2563eb] via-[#1e40af] to-[#1e3a8a] text-white overflow-hidden relative rounded-2xl border-none shadow-xl">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-transparent to-black/30" />
+            <CardContent className="relative z-10 p-8">
+              <div className="flex items-start gap-4 mb-6">
+                <div className="p-3 rounded-xl bg-blue-400/20 backdrop-blur-sm">
+                  <GraduationCap className="w-8 h-8" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-3xl font-bold mb-3">Acesse o Portal de Aulas</h3>
+                  <p className="text-white/90 text-base leading-relaxed">
+                    Acesse todas as suas aulas, materiais complementares e acompanhe seu progresso de aprendizado em um só lugar.
+                  </p>
+                </div>
               </div>
-              <CardDescription className="text-white/90">
-                Acesse todas as suas aulas, materiais complementares e acompanhe seu progresso de aprendizado em um só lugar.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <Button size="lg" variant="secondary" onClick={() => window.open("https://clube.semarketize.com", "_blank")}>
+              <Button 
+                size="lg" 
+                className="bg-white hover:bg-white/90 text-blue-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                onClick={() => window.open("https://clube.semarketize.com", "_blank")}
+              >
                 Acessar Portal de Aulas
+                <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
             </CardContent>
           </Card>
