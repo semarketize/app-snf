@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -26,7 +27,11 @@ import {
   Star,
   AlertTriangle,
   Shield,
-  Loader2
+  Loader2,
+  Heart,
+  Megaphone,
+  UserCircle2,
+  Compass
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { formatPlanoMarketingForPDF } from "@/lib/pdfExport";
@@ -538,119 +543,194 @@ export default function PlanoMarketingDetalhes() {
 
       {/* Dialog de Detalhes da Persona */}
       <Dialog open={showPersonaDialog} onOpenChange={setShowPersonaDialog}>
-        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           {selectedPersona && (
             <>
-              <DialogHeader>
-                <div className="flex items-center gap-4 mb-2">
-                  <Avatar className="h-16 w-16">
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-2xl font-bold">
+              <DialogHeader className="space-y-0 pb-4">
+                <div className="flex items-start gap-4">
+                  <Avatar className="h-20 w-20 flex-shrink-0 ring-4 ring-primary/10">
+                    <AvatarFallback className="bg-gradient-to-br from-primary via-primary/90 to-primary/80 text-primary-foreground text-3xl font-bold">
                       {selectedPersona.nome.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
-                  <div>
-                    <DialogTitle className="text-2xl">{selectedPersona.nome}</DialogTitle>
-                    <DialogDescription className="text-base mt-1">
-                      {selectedPersona.idade} • {selectedPersona.ocupacao}
-                    </DialogDescription>
+                  <div className="flex-1 min-w-0">
+                    <DialogTitle className="text-3xl mb-2 leading-tight">{selectedPersona.nome}</DialogTitle>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary" className="text-sm px-3 py-1">
+                        {selectedPersona.idade}
+                      </Badge>
+                      <Badge variant="outline" className="text-sm px-3 py-1">
+                        {selectedPersona.ocupacao}
+                      </Badge>
+                    </div>
                   </div>
                 </div>
               </DialogHeader>
 
-              <div className="space-y-6 mt-4">
-                {/* Características */}
-                {selectedPersona.caracteristicas && selectedPersona.caracteristicas.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-1 h-6 bg-primary rounded-full" />
-                      <h3 className="font-semibold text-lg">Características</h3>
-                    </div>
-                    <div className="grid gap-2 pl-4">
-                      {selectedPersona.caracteristicas.map((caract: string, idx: number) => (
-                        <div key={idx} className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
-                          <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                          <p className="text-sm leading-relaxed">{caract}</p>
+              <Tabs defaultValue="perfil" className="mt-2">
+                <TabsList className="grid w-full grid-cols-4 h-auto">
+                  <TabsTrigger value="perfil" className="gap-2 py-2.5">
+                    <UserCircle2 className="h-4 w-4" />
+                    <span className="hidden sm:inline">Perfil</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="necessidades" className="gap-2 py-2.5">
+                    <Heart className="h-4 w-4" />
+                    <span className="hidden sm:inline">Necessidades</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="objetivos" className="gap-2 py-2.5">
+                    <Target className="h-4 w-4" />
+                    <span className="hidden sm:inline">Objetivos</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="estrategia" className="gap-2 py-2.5">
+                    <Megaphone className="h-4 w-4" />
+                    <span className="hidden sm:inline">Estratégia</span>
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="perfil" className="mt-6 space-y-4">
+                  {selectedPersona.caracteristicas && selectedPersona.caracteristicas.length > 0 && (
+                    <Card className="border-primary/20">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <div className="p-2 rounded-lg bg-primary/10">
+                            <UserCircle2 className="h-5 w-5 text-primary" />
+                          </div>
+                          Características Principais
+                        </CardTitle>
+                        <CardDescription>Traços que definem esta persona</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid gap-3">
+                          {selectedPersona.caracteristicas.map((caract: string, idx: number) => (
+                            <div key={idx} className="group relative">
+                              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-primary/40 rounded-full" />
+                              <div className="pl-4 pr-3 py-3 rounded-lg bg-gradient-to-br from-muted/40 to-muted/20 hover:from-muted/60 hover:to-muted/30 transition-all">
+                                <div className="flex items-start gap-3">
+                                  <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                                  <p className="text-sm leading-relaxed text-foreground/90">{caract}</p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                      </CardContent>
+                    </Card>
+                  )}
+                </TabsContent>
 
-                <Separator />
-
-                {/* Dores e Necessidades */}
-                {selectedPersona.dores && selectedPersona.dores.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-1 h-6 bg-destructive rounded-full" />
-                      <h3 className="font-semibold text-lg">Dores e Necessidades</h3>
-                    </div>
-                    <div className="grid gap-2 pl-4">
-                      {selectedPersona.dores.map((dor: string, idx: number) => (
-                        <div key={idx} className="flex items-start gap-2 p-3 rounded-lg bg-destructive/5">
-                          <AlertCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
-                          <p className="text-sm leading-relaxed">{dor}</p>
+                <TabsContent value="necessidades" className="mt-6 space-y-4">
+                  {selectedPersona.dores && selectedPersona.dores.length > 0 && (
+                    <Card className="border-destructive/20">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <div className="p-2 rounded-lg bg-destructive/10">
+                            <AlertCircle className="h-5 w-5 text-destructive" />
+                          </div>
+                          Dores e Necessidades
+                        </CardTitle>
+                        <CardDescription>Desafios e pontos de atenção desta persona</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid gap-3">
+                          {selectedPersona.dores.map((dor: string, idx: number) => (
+                            <div key={idx} className="group relative">
+                              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-destructive to-destructive/40 rounded-full" />
+                              <div className="pl-4 pr-3 py-3 rounded-lg bg-gradient-to-br from-destructive/5 to-destructive/[0.02] hover:from-destructive/10 hover:to-destructive/5 transition-all border border-destructive/10">
+                                <div className="flex items-start gap-3">
+                                  <Heart className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
+                                  <p className="text-sm leading-relaxed text-foreground/90">{dor}</p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                      </CardContent>
+                    </Card>
+                  )}
+                </TabsContent>
 
-                <Separator />
-
-                {/* Objetivos */}
-                {selectedPersona.objetivos && selectedPersona.objetivos.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-1 h-6 bg-blue-500 rounded-full" />
-                      <h3 className="font-semibold text-lg">Objetivos</h3>
-                    </div>
-                    <div className="grid gap-2 pl-4">
-                      {selectedPersona.objetivos.map((obj: string, idx: number) => (
-                        <div key={idx} className="flex items-start gap-2 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30">
-                          <Target className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
-                          <p className="text-sm leading-relaxed">{obj}</p>
+                <TabsContent value="objetivos" className="mt-6 space-y-4">
+                  {selectedPersona.objetivos && selectedPersona.objetivos.length > 0 && (
+                    <Card className="border-blue-500/20">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <div className="p-2 rounded-lg bg-blue-500/10">
+                            <Target className="h-5 w-5 text-blue-600" />
+                          </div>
+                          Objetivos e Aspirações
+                        </CardTitle>
+                        <CardDescription>O que esta persona busca alcançar</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid gap-3">
+                          {selectedPersona.objetivos.map((obj: string, idx: number) => (
+                            <div key={idx} className="group relative">
+                              <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-blue-400 rounded-full" />
+                              <div className="pl-4 pr-3 py-3 rounded-lg bg-gradient-to-br from-blue-50/50 to-blue-50/20 dark:from-blue-950/20 dark:to-blue-950/10 hover:from-blue-100/60 hover:to-blue-50/40 dark:hover:from-blue-950/30 dark:hover:to-blue-950/20 transition-all border border-blue-500/10">
+                                <div className="flex items-start gap-3">
+                                  <Star className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                                  <p className="text-sm leading-relaxed text-foreground/90">{obj}</p>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="estrategia" className="mt-6 space-y-4">
+                  <div className="grid gap-4">
+                    {/* Canais Preferidos */}
+                    {selectedPersona.canais_preferidos && selectedPersona.canais_preferidos.length > 0 && (
+                      <Card className="border-green-500/20">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="flex items-center gap-2 text-lg">
+                            <div className="p-2 rounded-lg bg-green-500/10">
+                              <Compass className="h-5 w-5 text-green-600" />
+                            </div>
+                            Canais Preferidos
+                          </CardTitle>
+                          <CardDescription>Onde encontrar e engajar esta persona</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedPersona.canais_preferidos.map((canal: string, idx: number) => (
+                              <Badge key={idx} variant="secondary" className="px-4 py-2 text-sm bg-green-50 dark:bg-green-950/30 hover:bg-green-100 dark:hover:bg-green-950/50 border border-green-500/20">
+                                {canal}
+                              </Badge>
+                            ))}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {/* Como Alcançar */}
+                    {selectedPersona.como_alcancar && (
+                      <Card className="border-purple-500/20">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="flex items-center gap-2 text-lg">
+                            <div className="p-2 rounded-lg bg-purple-500/10">
+                              <Megaphone className="h-5 w-5 text-purple-600" />
+                            </div>
+                            Estratégia de Alcance
+                          </CardTitle>
+                          <CardDescription>Como se comunicar efetivamente com esta persona</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="relative">
+                            <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-purple-500 to-purple-400 rounded-full" />
+                            <div className="pl-4 p-4 rounded-lg bg-gradient-to-br from-purple-50/50 to-purple-50/20 dark:from-purple-950/20 dark:to-purple-950/10 border border-purple-500/10">
+                              <p className="text-sm leading-relaxed text-foreground/90">{selectedPersona.como_alcancar}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
                   </div>
-                )}
-
-                <Separator />
-
-                {/* Canais Preferidos */}
-                {selectedPersona.canais_preferidos && selectedPersona.canais_preferidos.length > 0 && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-1 h-6 bg-green-500 rounded-full" />
-                      <h3 className="font-semibold text-lg">Canais Preferidos</h3>
-                    </div>
-                    <div className="flex flex-wrap gap-2 pl-4">
-                      {selectedPersona.canais_preferidos.map((canal: string, idx: number) => (
-                        <Badge key={idx} variant="secondary" className="px-3 py-1.5">
-                          {canal}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Como Alcançar */}
-                {selectedPersona.como_alcancar && (
-                  <>
-                    <Separator />
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-1 h-6 bg-purple-500 rounded-full" />
-                        <h3 className="font-semibold text-lg">Como Alcançar</h3>
-                      </div>
-                      <div className="p-4 rounded-lg bg-purple-50 dark:bg-purple-950/30 pl-4">
-                        <p className="text-sm leading-relaxed">{selectedPersona.como_alcancar}</p>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
+                </TabsContent>
+              </Tabs>
             </>
           )}
         </DialogContent>
