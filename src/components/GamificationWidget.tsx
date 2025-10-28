@@ -196,7 +196,7 @@ export function GamificationWidget() {
               </div>
 
               {/* B) Barra de Progresso */}
-              <Progress value={progress} className="h-1.5 mb-2" />
+              <Progress value={progress} className="h-1.5 mb-2 bg-gray-200 dark:bg-gray-700" />
 
               {/* C) Texto de Meta */}
               <p className="text-xs text-gray-500 dark:text-muted-foreground">
