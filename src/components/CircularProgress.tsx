@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Star } from "lucide-react";
-import snfLogo from "@/assets/snf-logo.webp";
+import logoAppSnf from "@/assets/logo-app-snf.webp";
 
 interface CircularProgressProps {
   progress: number;
@@ -10,7 +10,7 @@ interface CircularProgressProps {
 
 export function CircularProgress({ 
   progress, 
-  avatarUrl = snfLogo,
+  avatarUrl = logoAppSnf,
   size = 120 
 }: CircularProgressProps) {
   const strokeWidth = 8;
