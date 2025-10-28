@@ -1,6 +1,7 @@
 import { Menu, ArrowLeft, User } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import logoAppSnf from "@/assets/logo-app-snf.webp";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,9 +54,9 @@ export const Header = ({ sidebarOpen, setSidebarOpen, sidebarExpanded, setSideba
           {/* Logo */}
           <Link to="/" className="flex items-center">
             <img 
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/685ef8804b4a1fd29dcbc5bd/5281ddad5_SNF-copia.png"
-              alt="Seu Negócio Famoso"
-              className="h-11 w-auto"
+              src={logoAppSnf}
+              alt="App SNF"
+              className="h-10 w-auto"
             />
           </Link>
         </div>
