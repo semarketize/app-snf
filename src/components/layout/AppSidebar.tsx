@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Home, Target, Instagram, BarChart3, Video } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,9 @@ const menuItems = [
 
 export const AppSidebar = ({ sidebarOpen, setSidebarOpen, sidebarExpanded }: AppSidebarProps) => {
   const location = useLocation();
+  const [isHovered, setIsHovered] = useState(false);
+  
+  const shouldExpand = sidebarExpanded || isHovered;
 
   return (
     <>
@@ -25,8 +29,10 @@ export const AppSidebar = ({ sidebarOpen, setSidebarOpen, sidebarExpanded }: App
       <aside
         className={cn(
           "hidden lg:flex fixed left-0 top-14 bottom-0 z-40 bg-white border-r border-gray-200 flex-col transition-all duration-300",
-          sidebarExpanded ? "w-60" : "w-16"
+          shouldExpand ? "w-60" : "w-16"
         )}
+        onMouseEnter={() => !sidebarExpanded && setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
       >
         <nav className="flex-1 p-2 space-y-1">
           {menuItems.map((item) => {
@@ -43,18 +49,13 @@ export const AppSidebar = ({ sidebarOpen, setSidebarOpen, sidebarExpanded }: App
                 )}
               >
                 <item.icon className="w-5 h-5 shrink-0" />
-                {sidebarExpanded && (
+                {shouldExpand && (
                   <span className="text-sm font-medium whitespace-nowrap">
                     {item.title}
                   </span>
                 )}
                 {isActive && (
                   <div className="absolute right-0 top-0 bottom-0 w-0.5 bg-primary" />
-                )}
-                {!sidebarExpanded && (
-                  <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap transition-opacity">
-                    {item.title}
-                  </div>
                 )}
               </NavLink>
             );
