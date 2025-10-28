@@ -296,71 +296,64 @@ export default function PlanoMarketingDetalhes() {
           <Card>
             <CardHeader>
               <CardTitle>Buyer Personas</CardTitle>
-              <CardDescription>Perfis detalhados do público-alvo</CardDescription>
+              <CardDescription>Perfis essenciais do seu público-alvo</CardDescription>
             </CardHeader>
             <CardContent>
-              <Accordion type="single" collapsible className="w-full">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {analise.buyer_personas?.map((persona: any, idx: number) => (
-                  <AccordionItem value={`persona-${idx}`} key={idx}>
-                    <AccordionTrigger className="hover:no-underline">
-                      <div className="flex items-center gap-4 w-full">
-                        <Avatar className="h-12 w-12">
-                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-lg font-bold">
+                  <Card key={idx} className="relative overflow-hidden border-2 hover:shadow-lg transition-shadow">
+                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-bl-full" />
+                    
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center gap-3 mb-2">
+                        <Avatar className="h-14 w-14">
+                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xl font-bold">
                             {persona.nome.charAt(0)}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="text-left">
-                          <p className="font-semibold">{persona.nome}</p>
+                        <div>
+                          <CardTitle className="text-lg">{persona.nome}</CardTitle>
                           <p className="text-sm text-muted-foreground">
                             {persona.idade} • {persona.ocupacao}
                           </p>
                         </div>
                       </div>
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                        <Card className="bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm flex items-center gap-2">
-                              <CheckCircle2 className="h-4 w-4 text-blue-600" />
-                              Características
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <ul className="space-y-1">
-                              {persona.caracteristicas?.map((c: string, i: number) => (
-                                <li key={i} className="text-sm flex items-start gap-2">
-                                  <span className="text-blue-600 mt-1">•</span>
-                                  <span>{c}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </CardContent>
-                        </Card>
-                        
-                        <Card className="bg-red-50/50 dark:bg-red-950/20 border-red-200 dark:border-red-800">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm flex items-center gap-2">
-                              <AlertCircle className="h-4 w-4 text-red-600" />
-                              Dores e Desafios
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <ul className="space-y-1">
-                              {persona.dores?.map((d: string, i: number) => (
-                                <li key={i} className="text-sm flex items-start gap-2">
-                                  <span className="text-red-600 mt-1">•</span>
-                                  <span>{d}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </CardContent>
-                        </Card>
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
+                    </CardHeader>
+                    
+                    <CardContent className="space-y-3">
+                      {/* Principais Características */}
+                      {persona.caracteristicas && persona.caracteristicas.length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
+                            Perfil
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {persona.caracteristicas.slice(0, 3).map((c: string, i: number) => (
+                              <Badge key={i} variant="secondary" className="text-xs">
+                                {c.length > 30 ? c.substring(0, 30) + '...' : c}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Principal Dor */}
+                      {persona.dores && persona.dores.length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
+                            <AlertCircle className="h-3.5 w-3.5 text-red-600" />
+                            Principal Desafio
+                          </p>
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {persona.dores[0].length > 80 ? persona.dores[0].substring(0, 80) + '...' : persona.dores[0]}
+                          </p>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
                 ))}
-              </Accordion>
+              </div>
             </CardContent>
           </Card>
 
