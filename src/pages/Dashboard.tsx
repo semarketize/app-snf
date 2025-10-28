@@ -53,7 +53,7 @@ export default function Dashboard() {
   };
   const loadKPIs = async () => {
     if (!user || campanhas.length === 0) return;
-    
+
     // Filtro por período
     const campanhasFiltradas = campanhas.filter(camp => {
       const campData = new Date(camp.data_inicio);
@@ -254,17 +254,31 @@ export default function Dashboard() {
             
             {/* Mobile Version - Vertical List */}
             <div className="flex flex-col gap-3 sm:hidden">
-              {[
-                { icon: Target, title: "Plano de Marketing", description: "Análise completa de mercado", link: "/plano-marketing", color: "text-blue-600" },
-                { icon: Video, title: "Gerador de Campanha", description: "Roteiros VSE personalizados", link: "/gerador-campanha", color: "text-red-600" },
-                { icon: Instagram, title: "Avaliador de Instagram", description: "Diagnóstico rápido do seu perfil", link: "/avaliador-instagram", color: "text-pink-600" },
-                { icon: BarChart3, title: "Fãdômetro", description: "Acompanhe seus resultados", link: "/fanometro", color: "text-purple-600" }
-              ].map((ferramenta, index) => (
-                <Card 
-                  key={index}
-                  className="hover:bg-gray-50/80 hover:shadow-md transition-all duration-300 cursor-pointer group border-gray-200"
-                  onClick={() => window.location.href = ferramenta.link}
-                >
+              {[{
+              icon: Target,
+              title: "Plano de Marketing",
+              description: "Análise completa de mercado",
+              link: "/plano-marketing",
+              color: "text-blue-600"
+            }, {
+              icon: Video,
+              title: "Gerador de Campanha",
+              description: "Roteiros VSE personalizados",
+              link: "/gerador-campanha",
+              color: "text-red-600"
+            }, {
+              icon: Instagram,
+              title: "Avaliador de Instagram",
+              description: "Diagnóstico rápido do seu perfil",
+              link: "/avaliador-instagram",
+              color: "text-pink-600"
+            }, {
+              icon: BarChart3,
+              title: "Fãdômetro",
+              description: "Acompanhe seus resultados",
+              link: "/fanometro",
+              color: "text-purple-600"
+            }].map((ferramenta, index) => <Card key={index} className="hover:bg-gray-50/80 hover:shadow-md transition-all duration-300 cursor-pointer group border-gray-200" onClick={() => window.location.href = ferramenta.link}>
                   <CardContent className="p-4">
                     <div className="flex items-center gap-4">
                       <div className="p-2 rounded-lg bg-gray-100 group-hover:bg-gray-200 transition-colors duration-300">
@@ -277,47 +291,69 @@ export default function Dashboard() {
                       <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-[#2253dd] group-hover:translate-x-1 transition-all duration-300" />
                     </div>
                   </CardContent>
-                </Card>
-              ))}
+                </Card>)}
             </div>
 
             {/* Desktop/Tablet Version - Grid */}
             <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {[
-                { icon: Target, title: "Plano de Marketing", description: "Análise completa de mercado", link: "/plano-marketing", color: "text-blue-600", badge: "Estratégia" },
-                { icon: Video, title: "Gerador de Campanha", description: "Roteiros VSE personalizados", link: "/gerador-campanha", color: "text-red-600", badge: "Criação" },
-                { icon: Instagram, title: "Avaliador de Instagram", description: "Diagnóstico rápido do seu perfil", link: "/avaliador-instagram", color: "text-pink-600", badge: "Diagnóstico" },
-                { icon: BarChart3, title: "Fãdômetro", description: "Acompanhe seus resultados", link: "/fanometro", color: "text-purple-600", badge: "Analytics" }
-              ].map((ferramenta, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 30, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{
-                    delay: 0.2 + (index * 0.1),
-                    duration: 0.6,
-                    type: "spring",
-                    stiffness: 200,
-                    damping: 25
-                  }}
-                  className="h-full"
-                >
+              {[{
+              icon: Target,
+              title: "Plano de Marketing",
+              description: "Análise completa de mercado",
+              link: "/plano-marketing",
+              color: "text-blue-600",
+              badge: "Estratégia"
+            }, {
+              icon: Video,
+              title: "Gerador de Campanha",
+              description: "Roteiros VSE personalizados",
+              link: "/gerador-campanha",
+              color: "text-red-600",
+              badge: "Criação"
+            }, {
+              icon: Instagram,
+              title: "Avaliador de Instagram",
+              description: "Diagnóstico rápido do seu perfil",
+              link: "/avaliador-instagram",
+              color: "text-pink-600",
+              badge: "Diagnóstico"
+            }, {
+              icon: BarChart3,
+              title: "Fãdômetro",
+              description: "Acompanhe seus resultados",
+              link: "/fanometro",
+              color: "text-purple-600",
+              badge: "Analytics"
+            }].map((ferramenta, index) => <motion.div key={index} initial={{
+              opacity: 0,
+              y: 30,
+              scale: 0.95
+            }} animate={{
+              opacity: 1,
+              y: 0,
+              scale: 1
+            }} transition={{
+              delay: 0.2 + index * 0.1,
+              duration: 0.6,
+              type: "spring",
+              stiffness: 200,
+              damping: 25
+            }} className="h-full">
                   <a href={ferramenta.link} className="block h-full">
                     <Card className="bg-white border-gray-200 h-full hover:bg-gray-50/80 hover:shadow-lg hover:-translate-y-1 hover:scale-[1.02] transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] group">
                       <CardContent className="p-4">
                         <div className="flex flex-col gap-3">
                           <div className="flex items-center justify-between">
-                            <motion.div 
-                              className="p-2 rounded-lg"
-                              whileHover={{ scale: 1.1, rotate: 5 }}
-                              transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                            >
+                            <motion.div className="p-2 rounded-lg" whileHover={{
+                          scale: 1.1,
+                          rotate: 5
+                        }} transition={{
+                          duration: 0.3,
+                          ease: [0.4, 0, 0.2, 1]
+                        }}>
                               <ferramenta.icon className={`w-6 h-6 ${ferramenta.color}`} />
                             </motion.div>
-                            <Badge 
-                              variant="outline" 
-                              className="text-xs transition-all duration-300 group-hover:bg-[#2253dd] group-hover:text-white group-hover:border-[#2253dd]"
-                            >
+                            <Badge variant="outline" className="text-xs transition-all duration-300 group-hover:bg-[#2253dd] group-hover:text-white group-hover:border-[#2253dd]">
                               {ferramenta.badge}
                             </Badge>
                           </div>
@@ -334,8 +370,7 @@ export default function Dashboard() {
                       </CardContent>
                     </Card>
                   </a>
-                </motion.div>
-              ))}
+                </motion.div>)}
             </div>
           </div>
 
@@ -348,17 +383,13 @@ export default function Dashboard() {
                   <GraduationCap className="w-8 h-8" />
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-3xl font-bold mb-3">Acesse o Portal de Aulas</h3>
+                  <h3 className="text-3xl font-bold mb-3">Acesse o Clube Marketize</h3>
                   <p className="text-white/90 text-base leading-relaxed">
                     Acesse todas as suas aulas, materiais complementares e acompanhe seu progresso de aprendizado em um só lugar.
                   </p>
                 </div>
               </div>
-              <Button 
-                size="lg" 
-                className="bg-white hover:bg-white/90 text-blue-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
-                onClick={() => window.open("https://clube.semarketize.com", "_blank")}
-              >
+              <Button size="lg" className="bg-white hover:bg-white/90 text-blue-600 font-semibold shadow-lg hover:shadow-xl transition-all duration-300" onClick={() => window.open("https://clube.semarketize.com", "_blank")}>
                 Acessar Portal de Aulas
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
