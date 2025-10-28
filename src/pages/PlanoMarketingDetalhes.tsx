@@ -298,37 +298,42 @@ export default function PlanoMarketingDetalhes() {
               <CardTitle>Buyer Personas</CardTitle>
               <CardDescription>Perfis essenciais do seu público-alvo</CardDescription>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <CardContent className="p-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {analise.buyer_personas?.map((persona: any, idx: number) => (
-                  <Card key={idx} className="relative overflow-hidden border-2 hover:shadow-lg transition-shadow">
-                    <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-bl-full" />
+                  <Card key={idx} className="relative overflow-hidden border hover:border-primary/50 transition-all duration-200 hover:shadow-md">
+                    <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-primary/5 to-primary/10 rounded-bl-full" />
                     
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center gap-3 mb-2">
-                        <Avatar className="h-14 w-14">
-                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xl font-bold">
+                    <CardHeader className="p-4 pb-2 space-y-0">
+                      <div className="flex items-start gap-3">
+                        <Avatar className="h-12 w-12 flex-shrink-0">
+                          <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-lg font-bold">
                             {persona.nome.charAt(0)}
                           </AvatarFallback>
                         </Avatar>
-                        <div>
-                          <CardTitle className="text-lg">{persona.nome}</CardTitle>
-                          <p className="text-sm text-muted-foreground">
-                            {persona.idade} • {persona.ocupacao}
-                          </p>
+                        <div className="min-w-0 flex-1">
+                          <CardTitle className="text-base leading-tight mb-1 truncate">
+                            {persona.nome}
+                          </CardTitle>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Badge variant="secondary" className="px-1.5 py-0 h-5 text-xs font-normal">
+                              {persona.idade}
+                            </Badge>
+                            <span className="truncate">{persona.ocupacao}</span>
+                          </div>
                         </div>
                       </div>
                     </CardHeader>
                     
-                    <CardContent className="space-y-4">
+                    <CardContent className="p-4 pt-3 space-y-3">
                       {/* Perfil resumido */}
                       {persona.caracteristicas && persona.caracteristicas.length > 0 && (
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-blue-600">
-                            <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
-                            <span className="font-medium text-sm">Como é</span>
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-1 h-4 bg-primary/60 rounded-full" />
+                            <span className="font-medium text-xs text-foreground/90">Perfil</span>
                           </div>
-                          <p className="text-sm leading-relaxed pl-6">
+                          <p className="text-xs leading-relaxed text-muted-foreground pl-3">
                             {persona.caracteristicas.slice(0, 2).join('. ')}.
                           </p>
                         </div>
@@ -336,12 +341,12 @@ export default function PlanoMarketingDetalhes() {
                       
                       {/* Necessidade principal */}
                       {persona.dores && persona.dores.length > 0 && (
-                        <div className="space-y-2">
-                          <div className="flex items-center gap-2 text-red-600">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <span className="font-medium text-sm">O que precisa</span>
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-1 h-4 bg-destructive/60 rounded-full" />
+                            <span className="font-medium text-xs text-foreground/90">Necessidade</span>
                           </div>
-                          <p className="text-sm leading-relaxed pl-6">
+                          <p className="text-xs leading-relaxed text-muted-foreground pl-3">
                             {persona.dores[0]}
                           </p>
                         </div>
