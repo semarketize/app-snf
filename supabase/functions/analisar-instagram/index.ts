@@ -19,15 +19,23 @@ serve(async (req) => {
       throw new Error('LOVABLE_API_KEY não configurada');
     }
 
-    const prompt = `Analise esta imagem de um perfil do Instagram e extraia as seguintes informações:
-1. Nome de usuário (@username)
-2. Número de seguidores
-3. Texto da biografia
-4. Se tem contato visível na bio (sim/não)
-5. Se tem destaques (sim/não)
-6. Avaliação da foto de perfil (profissional, casual, precisa melhorar)
+    const prompt = `Analise esta imagem de um perfil do Instagram com MÁXIMA PRECISÃO e extraia as seguintes informações:
 
-Seja preciso e retorne as informações exatas que você vê na imagem.`;
+1. Nome de usuário (@username) - extraia EXATAMENTE como aparece, incluindo o @
+2. Número EXATO de seguidores - conte com precisão, não estime
+3. Texto COMPLETO da biografia - transcreva palavra por palavra
+4. Contato visível na bio - verifique se há email, telefone, WhatsApp ou link de contato (true/false)
+5. Destaques do perfil - verifique se existem circles/destaques abaixo da bio (true/false)
+6. Avaliação da foto de perfil:
+   - "profissional": foto clara, boa qualidade, rosto bem visível ou logo empresarial
+   - "casual": selfie, foto pessoal comum
+   - "precisa_melhorar": foto escura, distante, de baixa qualidade ou genérica
+
+IMPORTANTE:
+- Seja PRECISO nos números (seguidores)
+- Transcreva a biografia COMPLETA sem resumir
+- Avalie a foto de perfil criteriosamente
+- Retorne EXATAMENTE as informações que você VÊ na imagem`;
 
     const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
       method: 'POST',

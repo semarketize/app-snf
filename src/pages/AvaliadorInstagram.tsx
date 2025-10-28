@@ -60,18 +60,74 @@ export default function AvaliadorInstagram() {
   };
 
   const calculateScores = (data: ExtractedData): Scores => {
+    // Sistema de pontuação mais consistente e congruente
     const scores: Scores = {
-      foto_perfil: data.foto_perfil_avaliacao === 'profissional' ? 5 : data.foto_perfil_avaliacao === 'casual' ? 3 : 1,
-      nome_usuario: data.nome_usuario.length > 3 && !data.nome_usuario.includes('_') ? 5 : 3,
-      biografia: data.biografia_texto && data.biografia_texto.length > 50 ? 5 : data.biografia_texto.length > 20 ? 3 : 1,
-      seguidores: data.num_seguidores > 10000 ? 5 : data.num_seguidores > 1000 ? 4 : data.num_seguidores > 100 ? 3 : 2,
-      destaques: data.tem_destaques ? 5 : 1,
-      contato: data.tem_contato_visivel ? 5 : 1,
+      // Foto de perfil: profissional=5, casual=3, precisa_melhorar=1
+      foto_perfil: data.foto_perfil_avaliacao === 'profissional' ? 5 : 
+                   data.foto_perfil_avaliacao === 'casual' ? 3 : 1,
+      
+      // Nome de usuário: avalia comprimento e qualidade
+      nome_usuario: (() => {
+        const username = data.nome_usuario;
+        if (username.length < 4) return 1; // muito curto
+        if (username.includes('_') || username.includes('.')) {
+          return username.length > 10 ? 2 : 3; // underscores/pontos diminuem score
+        }
+        return username.length <= 15 ? 5 : 4; // nome limpo e tamanho ideal
+      })(),
+      
+      // Biografia: avalia comprimento e qualidade do conteúdo
+      biografia: (() => {
+        const bio = data.biografia_texto;
+        if (!bio || bio.length < 20) return 1;
+        if (bio.length < 50) return 2;
+        if (bio.length < 100) return 3;
+        if (bio.length < 150) return 4;
+        return 5; // biografia completa e informativa
+      })(),
+      
+      // Seguidores: escala progressiva mais equilibrada
+      seguidores: (() => {
+        const followers = data.num_seguidores;
+        if (followers < 100) return 1;
+        if (followers < 500) return 2;
+        if (followers < 1000) return 3;
+        if (followers < 5000) return 4;
+        return 5; // base sólida de seguidores
+      })(),
+      
+      // Destaques: essencial para perfis profissionais
+      destaques: data.tem_destaques ? 5 : 2,
+      
+      // Contato: essencial para conversão
+      contato: data.tem_contato_visivel ? 5 : 2,
+      
       nota_geral: 0,
     };
 
-    const total = scores.foto_perfil + scores.nome_usuario + scores.biografia + scores.seguidores + scores.destaques + scores.contato;
-    scores.nota_geral = Math.round((total / 30) * 10 * 10) / 10;
+    // Cálculo da nota geral com pesos ajustados
+    const pesos = {
+      foto_perfil: 1.5, // foto é muito importante
+      nome_usuario: 1.0,
+      biografia: 1.5, // biografia é crucial
+      seguidores: 0.8, // seguidores são menos importantes que qualidade
+      destaques: 1.2, // destaques agregam muito valor
+      contato: 1.5, // contato é essencial para conversão
+    };
+
+    const totalPonderado = 
+      (scores.foto_perfil * pesos.foto_perfil) +
+      (scores.nome_usuario * pesos.nome_usuario) +
+      (scores.biografia * pesos.biografia) +
+      (scores.seguidores * pesos.seguidores) +
+      (scores.destaques * pesos.destaques) +
+      (scores.contato * pesos.contato);
+
+    const pesoTotal = Object.values(pesos).reduce((a, b) => a + b, 0);
+    const maxPontuacao = 5 * pesoTotal;
+    
+    // Nota final de 0 a 10
+    scores.nota_geral = Math.round((totalPonderado / maxPontuacao) * 100) / 10;
 
     return scores;
   };
@@ -535,30 +591,34 @@ export default function AvaliadorInstagram() {
       </Card>
 
       {/* Loading Modal */}
-      <Dialog open={showLoadingModal} onOpenChange={setShowLoadingModal}>
-        <DialogContent className="sm:max-w-md">
+      {/* Loading Modal */}
+      <Dialog open={showLoadingModal} onOpenChange={() => {}}>
+        <DialogContent className="sm:max-w-md" onPointerDownOutside={(e) => e.preventDefault()}>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 text-center justify-center">
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
               Analisando seu perfil
             </DialogTitle>
-            <DialogDescription>
-              Nossa IA está avaliando todos os aspectos do seu perfil do Instagram
+            <DialogDescription className="text-center">
+              Aguarde enquanto nossa IA avalia todos os aspectos do seu perfil
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <Instagram className="h-6 w-6 text-primary" />
+          <div className="space-y-4 py-6">
+            <div className="flex flex-col items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-500/20 to-purple-500/20 flex items-center justify-center">
+                <Instagram className="h-8 w-8 text-primary animate-pulse" />
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium">Processando imagem...</p>
+              <div className="text-center space-y-2">
+                <p className="text-sm font-medium">Processando sua imagem...</p>
                 <p className="text-xs text-muted-foreground">
-                  Extraindo informações do perfil
+                  Extraindo dados e calculando pontuações
                 </p>
               </div>
             </div>
             <Progress value={50} className="h-2" />
+            <p className="text-xs text-center text-muted-foreground">
+              Isso pode levar alguns segundos
+            </p>
           </div>
         </DialogContent>
       </Dialog>
