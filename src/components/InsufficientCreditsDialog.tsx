@@ -24,14 +24,6 @@ export default function InsufficientCreditsDialog({
 }: InsufficientCreditsDialogProps) {
   const navigate = useNavigate();
 
-  const getLabel = (type: string) => {
-    const labels: Record<string, string> = {
-      'plano_marketing': 'Planos de Marketing',
-      'avaliacao_instagram': 'Avaliações do Instagram',
-      'campanha_vse': 'Campanhas VSE'
-    };
-    return labels[type] || 'este recurso';
-  };
 
   const handleBuyCredits = () => {
     onOpenChange(false);
@@ -48,10 +40,10 @@ export default function InsufficientCreditsDialog({
           </div>
           <AlertDialogDescription className="space-y-2">
             <p>
-              Você atingiu o limite mensal de <strong>{getLabel(creditType)}</strong>.
+              Você atingiu o limite mensal de <strong>créditos</strong>.
             </p>
             <p>
-              Compre mais créditos para continuar usando este recurso ou aguarde o próximo ciclo mensal quando seus créditos serão renovados automaticamente.
+              Compre mais créditos para continuar usando nossos recursos ou aguarde o próximo ciclo mensal quando seus créditos serão renovados automaticamente.
             </p>
           </AlertDialogDescription>
         </AlertDialogHeader>

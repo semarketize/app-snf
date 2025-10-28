@@ -1043,7 +1043,7 @@ export default function AvaliadorInstagram() {
       <InsufficientCreditsDialog
         open={showCreditModal}
         onOpenChange={setShowCreditModal}
-        creditType="avaliacao_instagram"
+        creditType="geral"
       />
     </div>
   );

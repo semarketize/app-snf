@@ -46,17 +46,9 @@ export default function CreditsBadge() {
     return () => clearInterval(interval);
   }, [user]);
 
-  const getLabel = (type: string) => {
-    const labels: Record<string, string> = {
-      'plano_marketing': 'Planos',
-      'avaliacao_instagram': 'Avaliações',
-      'campanha_vse': 'Campanhas'
-    };
-    return labels[type] || type;
-  };
-
-  const totalCredits = balances.reduce((sum, b) => sum + b.credits_remaining, 0);
-  const hasLowCredits = balances.some(b => b.credits_remaining <= 1);
+  const totalCredits = balances[0]?.credits_remaining || 0;
+  const totalLimit = balances[0]?.credits_total || 50;
+  const hasLowCredits = totalCredits <= 10;
 
   if (loading || balances.length === 0) return null;
 
@@ -76,14 +68,15 @@ export default function CreditsBadge() {
         </TooltipTrigger>
         <TooltipContent side="bottom" className="p-3">
           <div className="space-y-2">
-            <p className="text-xs font-semibold mb-2">Créditos Mensais:</p>
-            {balances.map((balance) => (
-              <div key={balance.credit_type} className="flex justify-between gap-4 text-xs">
-                <span className="text-muted-foreground">{getLabel(balance.credit_type)}:</span>
-                <span className="font-medium">{balance.credits_remaining}/{balance.credits_total}</span>
-              </div>
-            ))}
+            <p className="text-xs font-semibold">Créditos Disponíveis</p>
+            <div className="flex justify-between gap-4 text-sm">
+              <span className="font-bold">{totalCredits}</span>
+              <span className="text-muted-foreground">de {totalLimit}</span>
+            </div>
             <p className="text-xs text-muted-foreground mt-2 pt-2 border-t">
+              Renova automaticamente todo mês
+            </p>
+            <p className="text-xs text-muted-foreground">
               Clique para comprar mais créditos
             </p>
           </div>

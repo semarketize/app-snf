@@ -65,16 +65,16 @@ serve(async (req) => {
     const { data: creditConsumed, error: creditError } = await supabaseClient
       .rpc('consume_credit', {
         p_user_id: user.id,
-        p_credit_type: 'campanha_vse',
+        p_credit_type: 'geral',
         p_metadata: { function: 'gerar-roteiro-vse' }
       });
 
     if (creditError || !creditConsumed) {
       console.error('Erro ao consumir crédito:', creditError);
       return new Response(JSON.stringify({ 
-        error: 'Você atingiu o limite mensal de campanhas VSE. Compre mais créditos ou aguarde o próximo ciclo.',
+        error: 'Você atingiu o limite mensal de créditos. Compre mais créditos ou aguarde o próximo ciclo.',
         code: 'INSUFFICIENT_CREDITS',
-        credit_type: 'campanha_vse'
+        credit_type: 'geral'
       }), {
         status: 402,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

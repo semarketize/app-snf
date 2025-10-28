@@ -759,7 +759,7 @@ export default function GeradorCampanha() {
       <InsufficientCreditsDialog
         open={showCreditModal}
         onOpenChange={setShowCreditModal}
-        creditType="campanha_vse"
+        creditType="geral"
       />
       </div>
     </TooltipProvider>

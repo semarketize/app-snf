@@ -146,7 +146,7 @@ export default function PlanoMarketing() {
       if (result.error) {
         if (result.error.context?.code === 'INSUFFICIENT_CREDITS') {
           setShowLoadingModal(false);
-          setInsufficientCreditType('plano_marketing');
+          setInsufficientCreditType('geral');
           setShowCreditModal(true);
           return;
         }

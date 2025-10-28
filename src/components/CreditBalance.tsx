@@ -44,20 +44,6 @@ export default function CreditBalance() {
     return () => clearInterval(interval);
   }, [user]);
 
-  const getLabel = (type: string) => {
-    const labels: Record<string, string> = {
-      'plano_marketing': 'Planos de Marketing',
-      'avaliacao_instagram': 'Avaliações Instagram',
-      'campanha_vse': 'Campanhas VSE'
-    };
-    return labels[type] || type;
-  };
-
-  const getIcon = (type: string) => {
-    if (type === 'plano_marketing') return <TrendingUp className="h-4 w-4" />;
-    if (type === 'avaliacao_instagram') return <Instagram className="h-4 w-4" />;
-    return <Video className="h-4 w-4" />;
-  };
 
   const getDaysUntilReset = (resetDate: string) => {
     const days = Math.ceil((new Date(resetDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -66,50 +52,46 @@ export default function CreditBalance() {
 
   if (loading) return null;
 
+  const balance = balances[0];
+  if (!balance) return null;
+
+  const percentage = (balance.credits_remaining / balance.credits_total) * 100;
+  const isLow = balance.credits_remaining <= 10;
+  const isEmpty = balance.credits_remaining === 0;
+
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Coins className="h-5 w-5 text-primary" />
-          Seus Créditos Mensais
+          Créditos Mensais
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {balances.map((balance) => {
-          const percentage = (balance.credits_remaining / balance.credits_total) * 100;
-          const isLow = balance.credits_remaining <= 1;
-          const isEmpty = balance.credits_remaining === 0;
-          
-          return (
-            <div key={balance.credit_type} className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  {getIcon(balance.credit_type)}
-                  <span className="text-sm font-medium">{getLabel(balance.credit_type)}</span>
-                </div>
-                <Badge variant={isEmpty ? "destructive" : isLow ? "secondary" : "default"}>
-                  {balance.credits_remaining}/{balance.credits_total}
-                </Badge>
-              </div>
-              <Progress value={percentage} className="h-2" />
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Calendar className="h-3 w-3" />
-                Renova em {getDaysUntilReset(balance.reset_date)} dias
-              </p>
-              {isLow && (
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="w-full"
-                  onClick={() => navigate('/comprar-creditos')}
-                >
-                  <ShoppingCart className="h-3 w-3 mr-2" />
-                  Comprar mais créditos
-                </Button>
-              )}
-            </div>
-          );
-        })}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-3xl font-bold">{balance.credits_remaining}</span>
+            <Badge variant={isEmpty ? "destructive" : isLow ? "secondary" : "default"} className="text-base px-3 py-1">
+              de {balance.credits_total}
+            </Badge>
+          </div>
+          <Progress value={percentage} className="h-3" />
+          <p className="text-sm text-muted-foreground flex items-center gap-1.5">
+            <Calendar className="h-4 w-4" />
+            Renova em {getDaysUntilReset(balance.reset_date)} dias
+          </p>
+          {isLow && (
+            <Button 
+              size="sm" 
+              variant="outline" 
+              className="w-full mt-2"
+              onClick={() => navigate('/comprar-creditos')}
+            >
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Comprar mais créditos
+            </Button>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
