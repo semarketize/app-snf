@@ -59,11 +59,13 @@ export default function CreditsBadge() {
           <Button
             variant="ghost"
             size="sm"
-            className={`gap-2 h-9 ${hasLowCredits ? 'text-orange-600 hover:text-orange-700' : ''}`}
+            className={`gap-2.5 h-9 px-4 rounded-full bg-primary/10 hover:bg-primary/20 transition-all duration-200 ${
+              hasLowCredits ? 'bg-orange-100 hover:bg-orange-200 text-orange-700' : 'text-primary'
+            }`}
             onClick={() => navigate('/comprar-creditos')}
           >
-            <Coins className={`h-4 w-4 ${hasLowCredits ? 'animate-pulse' : ''}`} />
-            <span className="font-semibold">{totalCredits}</span>
+            <Coins className={`h-5 w-5 ${hasLowCredits ? 'animate-pulse' : ''}`} />
+            <span className="font-bold text-base">{totalCredits}</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="p-3">
