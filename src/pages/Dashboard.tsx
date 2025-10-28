@@ -377,8 +377,8 @@ export default function Dashboard() {
 
           {/* Portal de Aulas */}
           <Card className="text-white overflow-hidden relative rounded-2xl border-none shadow-xl">
-            <div className="absolute inset-0 bg-cover bg-center blur-[2px]" style={{ backgroundImage: `url(${clubeBg})` }} />
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/40 via-blue-800/60 to-black/70" />
+          <div className="absolute inset-0 bg-cover bg-center blur-[2px]" style={{ backgroundImage: `url(${clubeBg})` }} />
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-600/60 via-blue-800/80 to-black/85" />
             <CardContent className="relative z-10 p-8">
               <div className="flex items-start gap-4 mb-6">
                 <div className="p-3 rounded-xl bg-blue-400/20 backdrop-blur-sm">
