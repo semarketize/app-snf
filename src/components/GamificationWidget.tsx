@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Trophy, Lock, Target } from "lucide-react";
+import { Trophy, Lock, Target, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { CircularProgress } from "./CircularProgress";
 import { motion } from "framer-motion";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 interface Achievement {
   id: string;
@@ -264,61 +265,163 @@ export function GamificationWidget() {
 
       {/* Modal com todas as conquistas */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-yellow-500" />
-              Conquistas
+        <DialogContent className="max-w-4xl">
+          <DialogHeader className="space-y-3">
+            <DialogTitle className="text-2xl font-bold">
+              Próximas conquistas
             </DialogTitle>
+            <p className="text-sm text-muted-foreground">
+              Para cada marco, um prêmio para te lembrar: você faz acontecer
+            </p>
           </DialogHeader>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-            {achievements.map((achievement) => {
-              const unlocked = isAchievementUnlocked(achievement);
-              const isCurrent = achievement.id === currentAchievement.id;
 
-              return (
-                <Card
-                  key={achievement.id}
-                  className={`relative overflow-hidden ${
-                    isCurrent ? 'ring-2 ring-purple-500 shadow-lg' : ''
-                  } ${!unlocked ? 'opacity-60' : ''}`}
-                >
-                  {isCurrent && (
-                    <Badge className="absolute top-2 right-2" variant="default">
-                      Atual
-                    </Badge>
-                  )}
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br ${achievement.color} shadow-md relative`}
+          {/* Barra de progresso com texto motivacional */}
+          {nextAchievement && (
+            <div className="mt-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <div className="flex items-center justify-center w-5 h-5 rounded-full bg-orange-500">
+                  <Target className="w-3 h-3 text-white" />
+                </div>
+                <span className="text-sm font-medium">Você está conseguindo!</span>
+              </div>
+              <Progress value={progress} className="h-2" />
+              <p className="text-xs text-muted-foreground">
+                Fature{' '}
+                <span className="text-orange-500 font-semibold">
+                  {formatarNumero(nextAchievement.requiredFollowers - currentFollowers)}
+                </span>
+                {' '}e desbloqueie o {nextAchievement.name}
+              </p>
+            </div>
+          )}
+
+          {/* Carrossel de conquistas */}
+          <div className="mt-6 relative px-12">
+            <Carousel
+              opts={{
+                align: "start",
+                loop: false,
+              }}
+              className="w-full"
+            >
+              <CarouselContent className="-ml-4">
+                {achievements.map((achievement, index) => {
+                  const unlocked = isAchievementUnlocked(achievement);
+                  const isCurrent = achievement.id === currentAchievement.id;
+                  const marcoNumber = index + 1;
+
+                  return (
+                    <CarouselItem key={achievement.id} className="pl-4 md:basis-1/2 lg:basis-1/3">
+                      <Card
+                        className={`relative overflow-hidden transition-all duration-300 ${
+                          unlocked && isCurrent
+                            ? 'bg-gradient-to-br from-teal-600 via-teal-700 to-teal-800 text-white border-0'
+                            : 'bg-card dark:bg-gray-800'
+                        }`}
                       >
-                        <span className="text-3xl">{achievement.icon}</span>
+                        {/* Ícone de cadeado no canto superior direito (apenas para não desbloqueadas) */}
                         {!unlocked && (
-                          <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full">
-                            <Lock className="h-6 w-6 text-white" />
+                          <div className="absolute top-4 right-4">
+                            <div className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+                              <Lock className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                            </div>
                           </div>
                         )}
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="font-semibold">{achievement.name}</h4>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {achievement.description}
-                        </p>
-                        <p className="text-xs font-medium mt-2">
-                          {achievement.requiredFollowers.toLocaleString('pt-BR')} seguidores
-                        </p>
-                        {unlocked && (
-                          <Badge variant="secondary" className="mt-2">
-                            Desbloqueada
-                          </Badge>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+
+                        <CardContent className="p-6 flex flex-col items-center text-center space-y-4">
+                          {/* Ícone/Imagem grande */}
+                          <div className="relative">
+                            <div
+                              className={`flex items-center justify-center w-32 h-32 rounded-2xl shadow-xl ${
+                                unlocked && isCurrent
+                                  ? 'bg-gradient-to-br from-cyan-400 to-cyan-600'
+                                  : !unlocked
+                                  ? 'bg-gray-200 dark:bg-gray-700'
+                                  : `bg-gradient-to-br ${achievement.color}`
+                              }`}
+                            >
+                              <span className="text-6xl filter drop-shadow-lg">{achievement.icon}</span>
+                            </div>
+                          </div>
+
+                          {/* Nome da conquista */}
+                          <div>
+                            <h3
+                              className={`text-xl font-bold ${
+                                unlocked && isCurrent ? 'text-yellow-300' : ''
+                              }`}
+                            >
+                              {achievement.name}
+                            </h3>
+                            <p
+                              className={`text-sm mt-1 ${
+                                unlocked && isCurrent
+                                  ? 'text-white/90'
+                                  : 'text-muted-foreground'
+                              }`}
+                            >
+                              {marcoNumber}º marco
+                            </p>
+                          </div>
+
+                          {/* Valor do "faturamento" (seguidores) */}
+                          <div>
+                            <p
+                              className={`text-xs mb-1 ${
+                                unlocked && isCurrent
+                                  ? 'text-white/80'
+                                  : 'text-muted-foreground'
+                              }`}
+                            >
+                              {unlocked && isCurrent ? 'Primeiro produto ativado.' : 'Faturamento'}
+                            </p>
+                            <p
+                              className={`text-2xl font-bold ${
+                                unlocked && isCurrent ? 'text-white' : ''
+                              }`}
+                            >
+                              {achievement.requiredFollowers === 0 ? '—' : formatarNumero(achievement.requiredFollowers)}
+                            </p>
+                            {unlocked && isCurrent && (
+                              <p className="text-xs text-white/90 mt-1">
+                                Nível desbloqueado!
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Botão de prêmio */}
+                          {!unlocked ? (
+                            <Button
+                              variant="outline"
+                              disabled
+                              className="w-full bg-transparent border-gray-300 dark:border-gray-600"
+                            >
+                              <Lock className="w-4 h-4 mr-2" />
+                              Prêmio bloqueado
+                            </Button>
+                          ) : (
+                            <Badge
+                              variant="secondary"
+                              className={`${
+                                isCurrent
+                                  ? 'bg-white/20 text-white border-white/30'
+                                  : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                              }`}
+                            >
+                              ✓ Desbloqueada
+                            </Badge>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </CarouselItem>
+                  );
+                })}
+              </CarouselContent>
+              
+              {/* Setas de navegação customizadas */}
+              <CarouselPrevious className="absolute -left-4 top-1/2 -translate-y-1/2" />
+              <CarouselNext className="absolute -right-4 top-1/2 -translate-y-1/2" />
+            </Carousel>
           </div>
         </DialogContent>
       </Dialog>
