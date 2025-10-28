@@ -143,7 +143,15 @@ export default function PlanoMarketing() {
 
       const result: any = await Promise.race([invokePromise, timeoutPromise]);
 
-      if (result.error) throw result.error;
+      if (result.error) {
+        if (result.error.context?.code === 'INSUFFICIENT_CREDITS') {
+          setShowLoadingModal(false);
+          setInsufficientCreditType('plano_marketing');
+          setShowCreditModal(true);
+          return;
+        }
+        throw result.error;
+      }
 
       setAnalise(result.data.analise);
       setProgress(100);
@@ -1045,6 +1053,12 @@ export default function PlanoMarketing() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <InsufficientCreditsDialog
+        open={showCreditModal}
+        onOpenChange={setShowCreditModal}
+        creditType={insufficientCreditType}
+      />
     </div>
   );
 }

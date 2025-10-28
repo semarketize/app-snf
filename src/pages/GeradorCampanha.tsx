@@ -755,6 +755,12 @@ export default function GeradorCampanha() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <InsufficientCreditsDialog
+        open={showCreditModal}
+        onOpenChange={setShowCreditModal}
+        creditType="campanha_vse"
+      />
       </div>
     </TooltipProvider>
   );

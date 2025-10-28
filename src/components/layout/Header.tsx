@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationCenter } from "@/components/NotificationCenter";
+import CreditsBadge from "@/components/CreditsBadge";
 
 interface HeaderProps {
   sidebarOpen: boolean;
@@ -62,6 +63,7 @@ export const Header = ({ sidebarOpen, setSidebarOpen, sidebarExpanded, setSideba
         </div>
 
         <div className="flex items-center gap-2">
+          <CreditsBadge />
           <NotificationCenter />
           
           <DropdownMenu>

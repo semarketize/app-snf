@@ -415,7 +415,8 @@ export default function Dashboard() {
         </div>
 
         {/* Gamification Sidebar */}
-        <div className="mt-4 sm:mt-6 xl:mt-0">
+        <div className="mt-4 sm:mt-6 xl:mt-0 space-y-4">
+          <CreditBalance />
           <GamificationWidget />
         </div>
       </div>
