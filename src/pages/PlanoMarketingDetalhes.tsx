@@ -40,6 +40,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 
 export default function PlanoMarketingDetalhes() {
   const { id } = useParams();
@@ -50,6 +52,8 @@ export default function PlanoMarketingDetalhes() {
   const [loading, setLoading] = useState(true);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [selectedPersona, setSelectedPersona] = useState<any>(null);
+  const [showPersonaDialog, setShowPersonaDialog] = useState(false);
 
   useEffect(() => {
     if (id && user) {
@@ -301,7 +305,14 @@ export default function PlanoMarketingDetalhes() {
             <CardContent className="p-4">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {analise.buyer_personas?.map((persona: any, idx: number) => (
-                  <Card key={idx} className="relative overflow-hidden border hover:border-primary/50 transition-all duration-200 hover:shadow-md">
+                  <Card 
+                    key={idx} 
+                    className="relative overflow-hidden border hover:border-primary/50 transition-all duration-200 hover:shadow-md cursor-pointer group"
+                    onClick={() => {
+                      setSelectedPersona(persona);
+                      setShowPersonaDialog(true);
+                    }}
+                  >
                     <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-primary/5 to-primary/10 rounded-bl-full" />
                     
                     <CardHeader className="p-4 pb-2 space-y-0">
@@ -312,7 +323,7 @@ export default function PlanoMarketingDetalhes() {
                           </AvatarFallback>
                         </Avatar>
                         <div className="min-w-0 flex-1">
-                          <CardTitle className="text-base leading-tight mb-1 truncate">
+                          <CardTitle className="text-base leading-tight mb-1 truncate group-hover:text-primary transition-colors">
                             {persona.nome}
                           </CardTitle>
                           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -333,7 +344,7 @@ export default function PlanoMarketingDetalhes() {
                             <div className="w-1 h-4 bg-primary/60 rounded-full" />
                             <span className="font-medium text-xs text-foreground/90">Perfil</span>
                           </div>
-                          <p className="text-xs leading-relaxed text-muted-foreground pl-3">
+                          <p className="text-xs leading-relaxed text-muted-foreground pl-3 line-clamp-2">
                             {persona.caracteristicas.slice(0, 2).join('. ')}.
                           </p>
                         </div>
@@ -346,11 +357,24 @@ export default function PlanoMarketingDetalhes() {
                             <div className="w-1 h-4 bg-destructive/60 rounded-full" />
                             <span className="font-medium text-xs text-foreground/90">Necessidade</span>
                           </div>
-                          <p className="text-xs leading-relaxed text-muted-foreground pl-3">
+                          <p className="text-xs leading-relaxed text-muted-foreground pl-3 line-clamp-2">
                             {persona.dores[0]}
                           </p>
                         </div>
                       )}
+                      
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="w-full mt-2 h-8 text-xs group-hover:bg-primary/10"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedPersona(persona);
+                          setShowPersonaDialog(true);
+                        }}
+                      >
+                        Ver todos os detalhes
+                      </Button>
                     </CardContent>
                   </Card>
                 ))}
@@ -511,6 +535,126 @@ export default function PlanoMarketingDetalhes() {
           )}
         </>
       )}
+
+      {/* Dialog de Detalhes da Persona */}
+      <Dialog open={showPersonaDialog} onOpenChange={setShowPersonaDialog}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          {selectedPersona && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-4 mb-2">
+                  <Avatar className="h-16 w-16">
+                    <AvatarFallback className="bg-gradient-to-br from-primary to-primary/80 text-primary-foreground text-2xl font-bold">
+                      {selectedPersona.nome.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <DialogTitle className="text-2xl">{selectedPersona.nome}</DialogTitle>
+                    <DialogDescription className="text-base mt-1">
+                      {selectedPersona.idade} • {selectedPersona.ocupacao}
+                    </DialogDescription>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <div className="space-y-6 mt-4">
+                {/* Características */}
+                {selectedPersona.caracteristicas && selectedPersona.caracteristicas.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-6 bg-primary rounded-full" />
+                      <h3 className="font-semibold text-lg">Características</h3>
+                    </div>
+                    <div className="grid gap-2 pl-4">
+                      {selectedPersona.caracteristicas.map((caract: string, idx: number) => (
+                        <div key={idx} className="flex items-start gap-2 p-3 rounded-lg bg-muted/50">
+                          <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+                          <p className="text-sm leading-relaxed">{caract}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <Separator />
+
+                {/* Dores e Necessidades */}
+                {selectedPersona.dores && selectedPersona.dores.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-6 bg-destructive rounded-full" />
+                      <h3 className="font-semibold text-lg">Dores e Necessidades</h3>
+                    </div>
+                    <div className="grid gap-2 pl-4">
+                      {selectedPersona.dores.map((dor: string, idx: number) => (
+                        <div key={idx} className="flex items-start gap-2 p-3 rounded-lg bg-destructive/5">
+                          <AlertCircle className="h-4 w-4 text-destructive mt-0.5 flex-shrink-0" />
+                          <p className="text-sm leading-relaxed">{dor}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <Separator />
+
+                {/* Objetivos */}
+                {selectedPersona.objetivos && selectedPersona.objetivos.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-6 bg-blue-500 rounded-full" />
+                      <h3 className="font-semibold text-lg">Objetivos</h3>
+                    </div>
+                    <div className="grid gap-2 pl-4">
+                      {selectedPersona.objetivos.map((obj: string, idx: number) => (
+                        <div key={idx} className="flex items-start gap-2 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30">
+                          <Target className="h-4 w-4 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <p className="text-sm leading-relaxed">{obj}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <Separator />
+
+                {/* Canais Preferidos */}
+                {selectedPersona.canais_preferidos && selectedPersona.canais_preferidos.length > 0 && (
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-1 h-6 bg-green-500 rounded-full" />
+                      <h3 className="font-semibold text-lg">Canais Preferidos</h3>
+                    </div>
+                    <div className="flex flex-wrap gap-2 pl-4">
+                      {selectedPersona.canais_preferidos.map((canal: string, idx: number) => (
+                        <Badge key={idx} variant="secondary" className="px-3 py-1.5">
+                          {canal}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Como Alcançar */}
+                {selectedPersona.como_alcancar && (
+                  <>
+                    <Separator />
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-1 h-6 bg-purple-500 rounded-full" />
+                        <h3 className="font-semibold text-lg">Como Alcançar</h3>
+                      </div>
+                      <div className="p-4 rounded-lg bg-purple-50 dark:bg-purple-950/30 pl-4">
+                        <p className="text-sm leading-relaxed">{selectedPersona.como_alcancar}</p>
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Dialog de Confirmação de Exclusão */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
