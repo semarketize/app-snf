@@ -7,13 +7,20 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles, Download, Save, FileText, AlertCircle } from "lucide-react";
+import { Loader2, Sparkles, Download, Save, FileText, AlertCircle, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { exportToPDF, formatPlanoMarketingForPDF } from "@/lib/pdfExport";
 import { fetchWithRetry } from "@/lib/supabaseHelpers";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Progress } from "@/components/ui/progress";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 interface FormData {
   nome_empresa: string;
@@ -36,6 +43,8 @@ export default function PlanoMarketing() {
   const [planosSalvos, setPlanosSalvos] = useState<any[]>([]);
   const [loadingPlanos, setLoadingPlanos] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [showLoadingModal, setShowLoadingModal] = useState(false);
+  const [currentLoadingMessage, setCurrentLoadingMessage] = useState("Iniciando análise...");
   const abortControllerRef = useRef<AbortController | null>(null);
   const [formData, setFormData] = useState<FormData>({
     nome_empresa: "",
@@ -68,9 +77,27 @@ export default function PlanoMarketing() {
     }
   }, [user]);
 
+  // Atualizar mensagem de loading baseado no progresso
+  useEffect(() => {
+    if (!loading) return;
+    
+    if (progress < 20) {
+      setCurrentLoadingMessage("🔍 Analisando dados da empresa...");
+    } else if (progress < 40) {
+      setCurrentLoadingMessage("🎯 Identificando público-alvo ideal...");
+    } else if (progress < 60) {
+      setCurrentLoadingMessage("👥 Criando buyer personas detalhadas...");
+    } else if (progress < 80) {
+      setCurrentLoadingMessage("📊 Gerando matriz SWOT estratégica...");
+    } else {
+      setCurrentLoadingMessage("✨ Finalizando seu plano de marketing...");
+    }
+  }, [progress, loading]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setShowLoadingModal(true);
     setProgress(0);
 
     // Salvar draft no localStorage
@@ -115,6 +142,7 @@ export default function PlanoMarketing() {
     } finally {
       clearInterval(progressInterval);
       setLoading(false);
+      setShowLoadingModal(false);
       setProgress(0);
       abortControllerRef.current = null;
     }
@@ -124,6 +152,7 @@ export default function PlanoMarketing() {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       setLoading(false);
+      setShowLoadingModal(false);
       setProgress(0);
       toast({
         title: "Geração cancelada",
@@ -354,16 +383,6 @@ export default function PlanoMarketing() {
               />
             </div>
 
-            {loading && (
-              <Alert>
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>
-                  Gerando análise com IA... Isso pode levar até 1 minuto. Por favor, aguarde.
-                  <Progress value={progress} className="mt-2" />
-                </AlertDescription>
-              </Alert>
-            )}
-
             <div className="flex gap-2">
               <Button type="submit" disabled={loading} className="flex-1">
                 {loading ? (
@@ -548,6 +567,68 @@ export default function PlanoMarketing() {
           </CardContent>
         </Card>
       )}
+
+      {/* Modal de Geração de Análise */}
+      <Dialog open={showLoadingModal} onOpenChange={(open) => {
+        // Só permite fechar via botão cancelar
+        if (!open && loading) return;
+        setShowLoadingModal(open);
+      }}>
+        <DialogContent 
+          className="sm:max-w-md" 
+          onInteractOutside={(e) => e.preventDefault()}
+          onEscapeKeyDown={(e) => e.preventDefault()}
+        >
+          <DialogHeader>
+            <div className="flex flex-col items-center gap-4 py-4">
+              {/* Ícone animado com efeito de pulso */}
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full opacity-20 animate-ping" />
+                <div className="relative bg-gradient-to-r from-blue-500 to-purple-500 p-4 rounded-full">
+                  <Sparkles className="h-8 w-8 text-white animate-pulse" />
+                </div>
+              </div>
+              
+              <DialogTitle className="text-center text-xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                Criando seu Plano de Marketing
+              </DialogTitle>
+              
+              <DialogDescription className="text-center text-base">
+                {currentLoadingMessage}
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Barra de progresso */}
+            <div className="space-y-2">
+              <Progress value={progress} className="h-2" />
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span>{Math.round(progress)}% concluído</span>
+                <span>⏱️ ~{Math.max(5, Math.ceil((100 - progress) / 2))}s restantes</span>
+              </div>
+            </div>
+            
+            {/* Informação adicional */}
+            <Alert className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+              <Info className="h-4 w-4 text-blue-600" />
+              <AlertDescription className="text-xs text-blue-900 dark:text-blue-100">
+                Nossa IA está analisando todos os dados para criar um plano completo e personalizado para seu negócio.
+              </AlertDescription>
+            </Alert>
+            
+            {/* Botão cancelar */}
+            <Button 
+              variant="outline" 
+              onClick={handleCancel} 
+              className="w-full"
+              disabled={!loading}
+            >
+              Cancelar Geração
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
