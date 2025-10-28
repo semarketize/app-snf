@@ -31,19 +31,21 @@ Dados da empresa:
 - Descrição: ${dados.descricao_negocio}
 
 Crie uma análise detalhada e profissional incluindo:
-1. Resumo do público-alvo
-2. 3 buyer personas com nome, idade, ocupação, características e dores
-3. Comportamento de compra
-4. Necessidades dos clientes
-5. Análise de concorrência
-6. Matriz SWOT completa
-7. Mix de Marketing (4Ps)
-8. 4Cs do Marketing
-9. Comportamentos e interesses do público
-10. Jornada de compra detalhada`;
+1. Resumo do público-alvo (máximo 200 palavras)
+2. 2 buyer personas principais com nome, idade, ocupação, características (máx 3) e dores (máx 3)
+3. Comportamento de compra (máximo 150 palavras)
+4. Necessidades dos clientes (máximo 5 itens)
+5. Análise de concorrência (máximo 150 palavras)
+6. Matriz SWOT completa (máximo 5 itens por categoria)
+7. Mix de Marketing (4Ps) - cada item máximo 100 palavras
+8. 4Cs do Marketing - cada item máximo 100 palavras
+9. Comportamentos e interesses do público (máximo 5 itens)
+10. Jornada de compra detalhada - cada fase máximo 100 palavras
+
+IMPORTANTE: Seja conciso mas informativo. Priorize qualidade sobre quantidade.`;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    const timeoutId = setTimeout(() => controller.abort(), 50000);
 
     try {
       const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
@@ -56,7 +58,7 @@ Crie uma análise detalhada e profissional incluindo:
         body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: 'Você é um especialista em marketing digital. Responda em português brasileiro de forma profissional e detalhada.' },
+          { role: 'system', content: 'Você é um especialista em marketing digital. Responda em português brasileiro de forma profissional, concisa e objetiva. Mantenha respostas dentro dos limites especificados.' },
           { role: 'user', content: prompt }
         ],
         response_format: {
@@ -69,27 +71,28 @@ Crie uma análise detalhada e profissional incluindo:
                 resumo_publico_alvo: { type: "string" },
                 buyer_personas: {
                   type: "array",
+                  maxItems: 2,
                   items: {
                     type: "object",
                     properties: {
                       nome: { type: "string" },
                       idade: { type: "string" },
                       ocupacao: { type: "string" },
-                      caracteristicas: { type: "array", items: { type: "string" } },
-                      dores: { type: "array", items: { type: "string" } }
+                      caracteristicas: { type: "array", items: { type: "string" }, maxItems: 3 },
+                      dores: { type: "array", items: { type: "string" }, maxItems: 3 }
                     }
                   }
                 },
                 comportamento_compra: { type: "string" },
-                necessidades_clientes: { type: "array", items: { type: "string" } },
+                necessidades_clientes: { type: "array", items: { type: "string" }, maxItems: 5 },
                 analise_concorrencia: { type: "string" },
                 matriz_swot: {
                   type: "object",
                   properties: {
-                    forcas: { type: "array", items: { type: "string" } },
-                    fraquezas: { type: "array", items: { type: "string" } },
-                    oportunidades: { type: "array", items: { type: "string" } },
-                    ameacas: { type: "array", items: { type: "string" } }
+                    forcas: { type: "array", items: { type: "string" }, maxItems: 5 },
+                    fraquezas: { type: "array", items: { type: "string" }, maxItems: 5 },
+                    oportunidades: { type: "array", items: { type: "string" }, maxItems: 5 },
+                    ameacas: { type: "array", items: { type: "string" }, maxItems: 5 }
                   }
                 },
                 mix_marketing: {
@@ -110,7 +113,7 @@ Crie uma análise detalhada e profissional incluindo:
                     comunicacao: { type: "string" }
                   }
                 },
-                comportamentos_interesses: { type: "array", items: { type: "string" } },
+                comportamentos_interesses: { type: "array", items: { type: "string" }, maxItems: 5 },
                 jornada_compra: {
                   type: "object",
                   properties: {

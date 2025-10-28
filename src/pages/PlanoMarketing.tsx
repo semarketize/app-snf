@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,11 +7,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles, Download, Edit, Save, X, FileText, RefreshCw } from "lucide-react";
+import { Loader2, Sparkles, Download, Save, FileText, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { exportToPDF, formatPlanoMarketingForPDF } from "@/lib/pdfExport";
-import { fetchWithRetry, withTimeout } from "@/lib/supabaseHelpers";
+import { fetchWithRetry } from "@/lib/supabaseHelpers";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Progress } from "@/components/ui/progress";
 
 interface FormData {
   nome_empresa: string;
@@ -31,11 +33,10 @@ export default function PlanoMarketing() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [analise, setAnalise] = useState<any>(null);
-  const [editMode, setEditMode] = useState(false);
   const [planosSalvos, setPlanosSalvos] = useState<any[]>([]);
-  const [currentPlanoId, setCurrentPlanoId] = useState<string | null>(null);
   const [loadingPlanos, setLoadingPlanos] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const [formData, setFormData] = useState<FormData>({
     nome_empresa: "",
     tipo_negocio: "",
@@ -51,40 +52,121 @@ export default function PlanoMarketing() {
 
   useEffect(() => {
     loadPlanosSalvos();
+    // Recuperar draft do localStorage
+    const draft = localStorage.getItem('draft_plano_marketing');
+    if (draft) {
+      try {
+        const parsed = JSON.parse(draft);
+        setFormData(parsed);
+        toast({
+          title: "Rascunho recuperado",
+          description: "Dados do formulário anterior foram restaurados.",
+        });
+      } catch (e) {
+        console.error('Erro ao recuperar draft:', e);
+      }
+    }
   }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setErrorMessage(null);
+    setProgress(0);
+
+    // Salvar draft no localStorage
+    localStorage.setItem('draft_plano_marketing', JSON.stringify(formData));
+
+    // Criar AbortController para cancelamento
+    abortControllerRef.current = new AbortController();
+
+    // Simular progresso
+    const progressInterval = setInterval(() => {
+      setProgress(prev => Math.min(prev + 2, 95));
+    }, 1000);
 
     try {
-      const result = await fetchWithRetry(async () => {
-        return await withTimeout(
-          supabase.functions.invoke('gerar-plano-marketing', {
-            body: { dados: formData }
-          }),
-          30000
-        );
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Tempo limite excedido (55s)')), 55000);
       });
+
+      const invokePromise = supabase.functions.invoke('gerar-plano-marketing', {
+        body: { dados: formData }
+      });
+
+      const result: any = await Promise.race([invokePromise, timeoutPromise]);
 
       if (result.error) throw result.error;
 
       setAnalise(result.data.analise);
+      setProgress(100);
+      localStorage.removeItem('draft_plano_marketing');
+      
       toast({
         title: "Análise gerada!",
         description: "Seu plano de marketing foi criado com sucesso.",
       });
     } catch (error: any) {
       const message = error.message || "Erro ao gerar análise";
-      setErrorMessage(message);
       toast({
         title: "Erro ao gerar análise",
         description: message,
         variant: "destructive",
       });
     } finally {
+      clearInterval(progressInterval);
       setLoading(false);
+      setProgress(0);
+      abortControllerRef.current = null;
+    }
+  };
+
+  const handleCancel = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      setLoading(false);
+      setProgress(0);
+      toast({
+        title: "Geração cancelada",
+        description: "A geração da análise foi interrompida.",
+      });
+    }
+  };
+
+  const handleSaveWithoutAnalysis = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase.from('plano_marketing').insert([{
+        user_id: user.id,
+        nome_empresa: formData.nome_empresa.trim(),
+        tipo_negocio: formData.tipo_negocio.trim(),
+        regiao_atendimento: formData.regiao_atendimento.trim(),
+        endereco_completo: formData.endereco_completo.trim(),
+        bairro: formData.bairro.trim(),
+        cidade: formData.cidade.trim(),
+        estado: formData.estado.trim().toUpperCase(),
+        alcance_negocio: formData.alcance_negocio.trim(),
+        porte_empresa: formData.porte_empresa as any,
+        descricao_negocio: formData.descricao_negocio.trim(),
+        analise_gerada: null,
+      }]).select();
+
+      if (error) throw error;
+
+      localStorage.removeItem('draft_plano_marketing');
+      
+      toast({
+        title: "Dados salvos!",
+        description: "Informações básicas da empresa foram salvas.",
+      });
+      
+      loadPlanosSalvos();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao salvar",
+        description: error.message,
+        variant: "destructive",
+      });
     }
   };
 
@@ -94,25 +176,28 @@ export default function PlanoMarketing() {
     try {
       const { error } = await supabase.from('plano_marketing').insert([{
         user_id: user.id,
-        nome_empresa: formData.nome_empresa,
-        tipo_negocio: formData.tipo_negocio,
-        regiao_atendimento: formData.regiao_atendimento,
-        endereco_completo: formData.endereco_completo,
-        bairro: formData.bairro,
-        cidade: formData.cidade,
-        estado: formData.estado,
-        alcance_negocio: formData.alcance_negocio,
+        nome_empresa: formData.nome_empresa.trim(),
+        tipo_negocio: formData.tipo_negocio.trim(),
+        regiao_atendimento: formData.regiao_atendimento.trim(),
+        endereco_completo: formData.endereco_completo.trim(),
+        bairro: formData.bairro.trim(),
+        cidade: formData.cidade.trim(),
+        estado: formData.estado.trim().toUpperCase(),
+        alcance_negocio: formData.alcance_negocio.trim(),
         porte_empresa: formData.porte_empresa as any,
-        descricao_negocio: formData.descricao_negocio,
+        descricao_negocio: formData.descricao_negocio.trim(),
         analise_gerada: analise,
       }]);
 
       if (error) throw error;
 
+      localStorage.removeItem('draft_plano_marketing');
+      
       toast({
         title: "Plano salvo!",
-        description: "Seu plano de marketing foi salvo com sucesso.",
+        description: "Seu plano de marketing completo foi salvo com sucesso.",
       });
+      
       loadPlanosSalvos();
     } catch (error: any) {
       toast({
@@ -269,19 +354,49 @@ export default function PlanoMarketing() {
               />
             </div>
 
-            <Button type="submit" disabled={loading} className="w-full">
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Gerando análise...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Gerar Análise com IA
-                </>
+            {loading && (
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Gerando análise com IA... Isso pode levar até 1 minuto. Por favor, aguarde.
+                  <Progress value={progress} className="mt-2" />
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <div className="flex gap-2">
+              <Button type="submit" disabled={loading} className="flex-1">
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Gerando análise...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Gerar Análise com IA
+                  </>
+                )}
+              </Button>
+              
+              {loading && (
+                <Button type="button" variant="outline" onClick={handleCancel}>
+                  Cancelar
+                </Button>
               )}
-            </Button>
+            </div>
+
+            {!loading && (
+              <Button 
+                type="button" 
+                variant="outline" 
+                onClick={handleSaveWithoutAnalysis}
+                className="w-full"
+              >
+                <FileText className="mr-2 h-4 w-4" />
+                Salvar Dados Básicos (sem análise IA)
+              </Button>
+            )}
           </form>
         </CardContent>
       </Card>
@@ -314,7 +429,7 @@ export default function PlanoMarketing() {
 
             <div>
               <h3 className="text-lg font-semibold mb-4">Buyer Personas</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {analise.buyer_personas?.map((persona: any, idx: number) => (
                   <Card key={idx}>
                     <CardContent className="pt-6">
