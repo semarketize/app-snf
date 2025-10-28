@@ -35,29 +35,38 @@ export default function Perfil() {
     if (!user) return;
 
     setLoadingData(true);
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single();
-
-    if (error) {
-      console.error('Erro ao carregar perfil:', error);
-    } else if (data) {
-      setProfile({
-        full_name: data.full_name || "",
-        email: data.email || "",
-        cpf: data.cpf || "",
-        nome_empresa: data.nome_empresa || "",
-        segmento: data.segmento || "",
-        cargo: data.cargo || "",
-        cnpj: data.cnpj || "",
-        faixa_faturamento: data.faixa_faturamento || "",
-        instagram_handle: data.instagram_handle || "",
-        seguidores_iniciais: data.seguidores_iniciais || 0,
+    try {
+      const { data, error } = await supabase.functions.invoke('manage-profile', {
+        method: 'GET',
       });
+
+      if (error) {
+        console.error('Erro ao carregar perfil:', error);
+        toast({
+          title: "Erro ao carregar perfil",
+          description: "Não foi possível carregar suas informações.",
+          variant: "destructive",
+        });
+      } else if (data?.profile) {
+        const profileData = data.profile;
+        setProfile({
+          full_name: profileData.full_name || "",
+          email: profileData.email || "",
+          cpf: profileData.cpf || "",
+          nome_empresa: profileData.nome_empresa || "",
+          segmento: profileData.segmento || "",
+          cargo: profileData.cargo || "",
+          cnpj: profileData.cnpj || "",
+          faixa_faturamento: profileData.faixa_faturamento || "",
+          instagram_handle: profileData.instagram_handle || "",
+          seguidores_iniciais: profileData.seguidores_iniciais || 0,
+        });
+      }
+    } catch (error) {
+      console.error('Erro inesperado ao carregar perfil:', error);
+    } finally {
+      setLoadingData(false);
     }
-    setLoadingData(false);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -67,31 +76,34 @@ export default function Perfil() {
     setLoading(true);
 
     try {
-      const { error } = await supabase
-        .from('profiles')
-        .update({
+      const { data, error } = await supabase.functions.invoke('manage-profile', {
+        method: 'POST',
+        body: {
           full_name: profile.full_name,
-          cpf: profile.cpf,
-          nome_empresa: profile.nome_empresa,
-          segmento: profile.segmento,
-          cargo: profile.cargo,
-          cnpj: profile.cnpj,
-          faixa_faturamento: profile.faixa_faturamento,
-          instagram_handle: profile.instagram_handle,
-          seguidores_iniciais: profile.seguidores_iniciais,
-        })
-        .eq('id', user.id);
+          cpf: profile.cpf || null,
+          nome_empresa: profile.nome_empresa || null,
+          segmento: profile.segmento || null,
+          cargo: profile.cargo || null,
+          cnpj: profile.cnpj || null,
+          faixa_faturamento: profile.faixa_faturamento || null,
+          instagram_handle: profile.instagram_handle || null,
+          seguidores_iniciais: profile.seguidores_iniciais || 0,
+        },
+      });
 
-      if (error) throw error;
+      if (error) {
+        throw new Error(error.message || 'Erro ao salvar perfil');
+      }
 
       toast({
         title: "Perfil atualizado!",
         description: "Suas informações foram salvas com sucesso.",
       });
     } catch (error: any) {
+      console.error('Erro ao salvar perfil:', error);
       toast({
         title: "Erro ao salvar",
-        description: error.message,
+        description: error.message || "Não foi possível salvar suas informações.",
         variant: "destructive",
       });
     } finally {

@@ -8,3 +8,6 @@ verify_jwt = true
 
 [functions.gerar-roteiro-vse]
 verify_jwt = true
+
+[functions.manage-profile]
+verify_jwt = true
