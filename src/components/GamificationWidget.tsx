@@ -265,7 +265,7 @@ export function GamificationWidget() {
 
       {/* Modal com todas as conquistas */}
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-4xl">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
           <DialogHeader className="space-y-3">
             <DialogTitle className="text-2xl font-bold">
               Próximas conquistas
@@ -275,35 +275,36 @@ export function GamificationWidget() {
             </p>
           </DialogHeader>
 
-          {/* Barra de progresso com texto motivacional */}
-          {nextAchievement && (
-            <div className="mt-4 space-y-2">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center justify-center w-5 h-5 rounded-full bg-orange-500">
-                  <Target className="w-3 h-3 text-white" />
+          <div className="overflow-y-auto max-h-[calc(90vh-120px)] pr-2">
+            {/* Barra de progresso com texto motivacional */}
+            {nextAchievement && (
+              <div className="mt-4 space-y-2 mb-6">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-center w-5 h-5 rounded-full bg-orange-500">
+                    <Target className="w-3 h-3 text-white" />
+                  </div>
+                  <span className="text-sm font-medium">Você está conseguindo!</span>
                 </div>
-                <span className="text-sm font-medium">Você está conseguindo!</span>
+                <Progress value={progress} className="h-2" />
+                <p className="text-xs text-muted-foreground">
+                  Fature{' '}
+                  <span className="text-orange-500 font-semibold">
+                    {formatarNumero(nextAchievement.requiredFollowers - currentFollowers)}
+                  </span>
+                  {' '}e desbloqueie o {nextAchievement.name}
+                </p>
               </div>
-              <Progress value={progress} className="h-2" />
-              <p className="text-xs text-muted-foreground">
-                Fature{' '}
-                <span className="text-orange-500 font-semibold">
-                  {formatarNumero(nextAchievement.requiredFollowers - currentFollowers)}
-                </span>
-                {' '}e desbloqueie o {nextAchievement.name}
-              </p>
-            </div>
-          )}
+            )}
 
-          {/* Carrossel de conquistas */}
-          <div className="mt-6 relative px-12">
-            <Carousel
-              opts={{
-                align: "start",
-                loop: false,
-              }}
-              className="w-full"
-            >
+            {/* Carrossel de conquistas */}
+            <div className="relative">
+              <Carousel
+                opts={{
+                  align: "start",
+                  loop: false,
+                }}
+                className="w-full"
+              >
               <CarouselContent className="-ml-4">
                 {achievements.map((achievement, index) => {
                   const unlocked = isAchievementUnlocked(achievement);
@@ -419,9 +420,10 @@ export function GamificationWidget() {
               </CarouselContent>
               
               {/* Setas de navegação customizadas */}
-              <CarouselPrevious className="absolute -left-4 top-1/2 -translate-y-1/2" />
-              <CarouselNext className="absolute -right-4 top-1/2 -translate-y-1/2" />
+              <CarouselPrevious className="absolute left-0 top-1/2 -translate-y-1/2 z-10" />
+              <CarouselNext className="absolute right-0 top-1/2 -translate-y-1/2 z-10" />
             </Carousel>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
