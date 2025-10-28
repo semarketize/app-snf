@@ -280,15 +280,15 @@ export function GamificationWidget() {
             {nextAchievement && (
               <div className="mt-4 space-y-2 mb-6">
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center justify-center w-5 h-5 rounded-full bg-orange-500">
+                  <div className="flex items-center justify-center w-5 h-5 rounded-full bg-blue-600">
                     <Target className="w-3 h-3 text-white" />
                   </div>
                   <span className="text-sm font-medium">Você está conseguindo!</span>
                 </div>
-                <Progress value={progress} className="h-2" />
+                <Progress value={progress} className="h-2 bg-gray-200 dark:bg-gray-700" />
                 <p className="text-xs text-muted-foreground">
                   Fature{' '}
-                  <span className="text-orange-500 font-semibold">
+                  <span className="text-blue-600 dark:text-blue-400 font-semibold">
                     {formatarNumero(nextAchievement.requiredFollowers - currentFollowers)}
                   </span>
                   {' '}e desbloqueie o {nextAchievement.name}
