@@ -77,6 +77,9 @@ export default function Auth() {
               src={logoAppSnf} 
               alt="App SNF Logo" 
               className="h-16 w-auto mx-auto"
+              width="256"
+              height="64"
+              loading="eager"
             />
           </div>
           <CardDescription>

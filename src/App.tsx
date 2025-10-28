@@ -15,7 +15,16 @@ import GeradorCampanha from "./pages/GeradorCampanha";
 import Perfil from "./pages/Perfil";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000, // 5 minutos - dados considerados "fresh"
+      gcTime: 10 * 60 * 1000, // 10 minutos - cache garbage collection (antigo cacheTime)
+      refetchOnWindowFocus: false, // Não refetch ao focar janela
+      retry: 1, // Apenas 1 retry em caso de falha
+    },
+  },
+});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
