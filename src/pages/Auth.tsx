@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import logoAppSnf from "@/assets/logo-app-snf-2.webp";
 
 export default function Auth() {
   const [loading, setLoading] = useState(false);
@@ -70,11 +71,14 @@ export default function Auth() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-primary p-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto w-16 h-16 rounded-xl bg-gradient-primary flex items-center justify-center text-white font-bold text-2xl mb-2">
-            SNF
+        <CardHeader className="space-y-4 text-center">
+          <div className="mx-auto mb-2">
+            <img 
+              src={logoAppSnf} 
+              alt="App SNF Logo" 
+              className="h-16 w-auto mx-auto"
+            />
           </div>
-          <CardTitle className="text-2xl">Seu Negócio Famoso</CardTitle>
           <CardDescription>
             Faça login ou crie sua conta para começar
           </CardDescription>
