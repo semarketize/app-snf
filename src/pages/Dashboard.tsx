@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "react-router-dom";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { pt } from "date-fns/locale";
+import clubeBg from "@/assets/clube-bg.webp";
 export default function Dashboard() {
   const {
     user
@@ -375,8 +376,9 @@ export default function Dashboard() {
           </div>
 
           {/* Portal de Aulas */}
-          <Card className="bg-gradient-to-br from-[#2563eb] via-[#1e40af] to-[#1e3a8a] text-white overflow-hidden relative rounded-2xl border-none shadow-xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-transparent to-black/30" />
+          <Card className="text-white overflow-hidden relative rounded-2xl border-none shadow-xl">
+            <div className="absolute inset-0 bg-cover bg-center blur-[2px]" style={{ backgroundImage: `url(${clubeBg})` }} />
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/40 via-blue-800/60 to-black/70" />
             <CardContent className="relative z-10 p-8">
               <div className="flex items-start gap-4 mb-6">
                 <div className="p-3 rounded-xl bg-blue-400/20 backdrop-blur-sm">
