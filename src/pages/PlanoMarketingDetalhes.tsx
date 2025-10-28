@@ -116,11 +116,12 @@ export default function PlanoMarketingDetalhes() {
     }
   };
 
-  const handleDuplicate = () => {
+  const handleDuplicate = async () => {
     if (!plano) return;
     
-    // Navegar para criar novo plano com os dados preenchidos
-    localStorage.setItem('draft_plano_marketing', JSON.stringify({
+    // Navegar para criar novo plano com os dados preenchidos (now encrypted)
+    const { setSecureItem } = await import('@/lib/secureStorage');
+    await setSecureItem('draft_plano_marketing', {
       nome_empresa: `${plano.nome_empresa} (Cópia)`,
       tipo_negocio: plano.tipo_negocio,
       regiao_atendimento: plano.regiao_atendimento,
@@ -131,7 +132,7 @@ export default function PlanoMarketingDetalhes() {
       alcance_negocio: plano.alcance_negocio,
       porte_empresa: plano.porte_empresa,
       descricao_negocio: plano.descricao_negocio,
-    }));
+    });
     
     navigate('/plano-marketing');
     toast({

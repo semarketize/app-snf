@@ -65,6 +65,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const signOut = async () => {
+    // Clear secure storage on logout
+    const { clearSecureStorage } = await import('@/lib/secureStorage');
+    clearSecureStorage();
     await supabase.auth.signOut();
     navigate("/auth");
   };

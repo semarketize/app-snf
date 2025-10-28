@@ -44,19 +44,10 @@ Deno.serve(async (req) => {
     } = await supabaseClient.auth.getUser();
 
     if (authError || !user) {
-      console.error('Authentication failed:', authError);
+      console.error('Auth error:', authError?.status || 'unknown');
       return new Response(
         JSON.stringify({ error: 'Unauthorized' }),
         { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const encryptionKey = Deno.env.get('PII_ENCRYPTION_KEY');
-    if (!encryptionKey) {
-      console.error('PII_ENCRYPTION_KEY not configured');
-      return new Response(
-        JSON.stringify({ error: 'Server configuration error' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
@@ -69,18 +60,18 @@ Deno.serve(async (req) => {
         .single();
 
       if (fetchError) {
-        console.error('Error fetching profile:', fetchError);
+        console.error('Profile fetch error:', fetchError.code);
         return new Response(
           JSON.stringify({ error: 'Failed to fetch profile' }),
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
 
-      // Decrypt CPF and CNPJ if they exist
+      // Decrypt CPF and CNPJ if they exist (functions now retrieve key internally)
       if (profile.cpf) {
         const { data: decryptedCpf, error: cpfError } = await supabaseClient.rpc(
           'decrypt_pii',
-          { ciphertext: profile.cpf, encryption_key: encryptionKey }
+          { ciphertext: profile.cpf }
         );
         if (!cpfError && decryptedCpf) {
           profile.cpf = decryptedCpf;
@@ -90,7 +81,7 @@ Deno.serve(async (req) => {
       if (profile.cnpj) {
         const { data: decryptedCnpj, error: cnpjError } = await supabaseClient.rpc(
           'decrypt_pii',
-          { ciphertext: profile.cnpj, encryption_key: encryptionKey }
+          { ciphertext: profile.cnpj }
         );
         if (!cnpjError && decryptedCnpj) {
           profile.cnpj = decryptedCnpj;
@@ -108,17 +99,17 @@ Deno.serve(async (req) => {
       const body = await req.json();
       const profileData = profileSchema.parse(body);
 
-      // Encrypt CPF if provided
+      // Encrypt CPF if provided (function now retrieves key internally)
       if (profileData.cpf) {
         const { data: encryptedCpf, error: cpfError } = await supabaseClient.rpc(
           'encrypt_pii',
-          { plaintext: profileData.cpf, encryption_key: encryptionKey }
+          { plaintext: profileData.cpf }
         );
         
         if (cpfError) {
-          console.error('Error encrypting CPF:', cpfError);
+          console.error('Encryption error:', cpfError.code);
           return new Response(
-            JSON.stringify({ error: 'Failed to encrypt CPF' }),
+            JSON.stringify({ error: 'Failed to encrypt data' }),
             { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
@@ -126,17 +117,17 @@ Deno.serve(async (req) => {
         profileData.cpf = encryptedCpf;
       }
 
-      // Encrypt CNPJ if provided
+      // Encrypt CNPJ if provided (function now retrieves key internally)
       if (profileData.cnpj) {
         const { data: encryptedCnpj, error: cnpjError } = await supabaseClient.rpc(
           'encrypt_pii',
-          { plaintext: profileData.cnpj, encryption_key: encryptionKey }
+          { plaintext: profileData.cnpj }
         );
         
         if (cnpjError) {
-          console.error('Error encrypting CNPJ:', cnpjError);
+          console.error('Encryption error:', cnpjError.code);
           return new Response(
-            JSON.stringify({ error: 'Failed to encrypt CNPJ' }),
+            JSON.stringify({ error: 'Failed to encrypt data' }),
             { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
           );
         }
@@ -151,7 +142,7 @@ Deno.serve(async (req) => {
         .eq('id', user.id);
 
       if (updateError) {
-        console.error('Error updating profile:', updateError);
+        console.error('Update error:', updateError.code);
         return new Response(
           JSON.stringify({ error: 'Failed to update profile' }),
           { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

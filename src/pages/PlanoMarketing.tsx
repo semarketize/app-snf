@@ -82,20 +82,23 @@ export default function PlanoMarketing() {
 
   useEffect(() => {
     loadPlanosSalvos();
-    // Recuperar draft do localStorage
-    const draft = localStorage.getItem('draft_plano_marketing');
-    if (draft) {
+    // Recuperar draft do localStorage (now encrypted)
+    const loadDraft = async () => {
       try {
-        const parsed = JSON.parse(draft);
-        setFormData(parsed);
-        toast({
-          title: "Rascunho recuperado",
-          description: "Dados do formulário anterior foram restaurados.",
-        });
+        const { getSecureItem } = await import('@/lib/secureStorage');
+        const draft = await getSecureItem<FormData>('draft_plano_marketing');
+        if (draft) {
+          setFormData(draft);
+          toast({
+            title: "Rascunho recuperado",
+            description: "Dados do formulário anterior foram restaurados.",
+          });
+        }
       } catch (e) {
         console.error('Erro ao recuperar draft:', e);
       }
-    }
+    };
+    loadDraft();
   }, [user]);
 
   // Atualizar mensagem de loading baseado no progresso
@@ -121,8 +124,9 @@ export default function PlanoMarketing() {
     setShowLoadingModal(true);
     setProgress(0);
 
-    // Salvar draft no localStorage
-    localStorage.setItem('draft_plano_marketing', JSON.stringify(formData));
+    // Salvar draft no localStorage (now encrypted)
+    const { setSecureItem } = await import('@/lib/secureStorage');
+    await setSecureItem('draft_plano_marketing', formData);
 
     // Criar AbortController para cancelamento
     abortControllerRef.current = new AbortController();
@@ -155,7 +159,8 @@ export default function PlanoMarketing() {
 
       setAnalise(result.data.analise);
       setProgress(100);
-      localStorage.removeItem('draft_plano_marketing');
+      const { removeSecureItem } = await import('@/lib/secureStorage');
+      removeSecureItem('draft_plano_marketing');
       
       toast({
         title: "Análise gerada!",
@@ -211,7 +216,8 @@ export default function PlanoMarketing() {
 
       if (error) throw error;
 
-      localStorage.removeItem('draft_plano_marketing');
+      const { removeSecureItem } = await import('@/lib/secureStorage');
+      removeSecureItem('draft_plano_marketing');
       
       toast({
         title: "Dados salvos!",
@@ -249,7 +255,8 @@ export default function PlanoMarketing() {
 
       if (error) throw error;
 
-      localStorage.removeItem('draft_plano_marketing');
+      const { removeSecureItem } = await import('@/lib/secureStorage');
+      removeSecureItem('draft_plano_marketing');
       
       toast({
         title: "Plano salvo!",
