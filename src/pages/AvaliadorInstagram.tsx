@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Upload, Star, Download, CheckCircle, AlertCircle, XCircle, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Loader2, Upload, Star, Download, CheckCircle, AlertCircle, XCircle, Trash2, Instagram, TrendingUp, Users, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
-import { exportToPDF, formatAvaliacaoInstagramForPDF } from "@/lib/pdfExport";
+import { Badge } from "@/components/ui/badge";
+import { formatAvaliacaoInstagramForPDF } from "@/lib/pdfExport";
 
 interface ExtractedData {
   nome_usuario: string;
@@ -39,6 +41,7 @@ export default function AvaliadorInstagram() {
   const [scores, setScores] = useState<Scores | null>(null);
   const [historico, setHistorico] = useState<any[]>([]);
   const [perfilInstagram, setPerfilInstagram] = useState("");
+  const [showLoadingModal, setShowLoadingModal] = useState(false);
 
   useEffect(() => {
     loadHistorico();
@@ -98,6 +101,7 @@ export default function AvaliadorInstagram() {
     }
 
     setLoading(true);
+    setShowLoadingModal(true);
 
     try {
       const reader = new FileReader();
@@ -141,6 +145,7 @@ export default function AvaliadorInstagram() {
       });
     } finally {
       setLoading(false);
+      setShowLoadingModal(false);
     }
   };
 
@@ -187,29 +192,43 @@ export default function AvaliadorInstagram() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold">Avaliador de Instagram</h1>
-        <p className="text-muted-foreground">Análise automatizada completa do seu perfil com sugestões práticas</p>
+    <div className="space-y-8 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          <Instagram className="h-8 w-8 text-pink-600" />
+          Avaliador de Instagram
+        </h1>
+        <p className="text-muted-foreground">
+          Análise automatizada completa do seu perfil com sugestões práticas
+        </p>
       </div>
 
+      {/* Upload Card */}
       <Card>
         <CardHeader>
-          <CardTitle>Upload do Screenshot</CardTitle>
-          <CardDescription>Faça upload de uma captura de tela do perfil do Instagram</CardDescription>
+          <CardTitle className="flex items-center gap-2">
+            <ImageIcon className="h-5 w-5" />
+            Nova Análise
+          </CardTitle>
+          <CardDescription>
+            Faça upload de uma captura de tela do perfil do Instagram para análise
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="perfil">Perfil do Instagram</Label>
-            <Input
-              id="perfil"
-              placeholder="@seuperfil"
-              value={perfilInstagram}
-              onChange={(e) => setPerfilInstagram(e.target.value)}
-            />
+        <CardContent className="space-y-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="perfil">Perfil do Instagram</Label>
+              <Input
+                id="perfil"
+                placeholder="@seuperfil"
+                value={perfilInstagram}
+                onChange={(e) => setPerfilInstagram(e.target.value)}
+              />
+            </div>
           </div>
 
-          <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
+          <div className="border-2 border-dashed rounded-lg p-8 text-center transition-colors hover:border-primary/50">
             <input
               type="file"
               accept="image/*"
@@ -217,13 +236,29 @@ export default function AvaliadorInstagram() {
               className="hidden"
               id="image-upload"
             />
-            <label htmlFor="image-upload" className="cursor-pointer">
+            <label htmlFor="image-upload" className="cursor-pointer block">
               {imagePreview ? (
-                <img src={imagePreview} alt="Preview" className="max-h-64 mx-auto rounded-lg" />
+                <div className="space-y-4">
+                  <img 
+                    src={imagePreview} 
+                    alt="Preview" 
+                    className="max-h-80 mx-auto rounded-lg shadow-md" 
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Clique para alterar a imagem
+                  </p>
+                </div>
               ) : (
-                <div className="space-y-2">
-                  <Upload className="h-12 w-12 mx-auto text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">Clique para fazer upload da imagem</p>
+                <div className="space-y-4 py-8">
+                  <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Upload className="h-8 w-8 text-primary" />
+                  </div>
+                  <div>
+                    <p className="font-medium">Clique para fazer upload</p>
+                    <p className="text-sm text-muted-foreground mt-1">
+                      PNG, JPG ou JPEG (máx. 10MB)
+                    </p>
+                  </div>
                 </div>
               )}
             </label>
@@ -233,192 +268,300 @@ export default function AvaliadorInstagram() {
             onClick={handleAnalyze} 
             disabled={!imageFile || loading || !perfilInstagram} 
             className="w-full"
+            size="lg"
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                 Analisando...
               </>
             ) : (
               <>
-                <Star className="mr-2 h-4 w-4" />
-                Analisar Perfil Agora
+                <TrendingUp className="mr-2 h-5 w-5" />
+                Analisar Perfil com IA
               </>
             )}
           </Button>
         </CardContent>
       </Card>
 
+      {/* Results Section */}
       {scores && extractedData && (
         <>
-          <Card className="bg-gradient-to-br from-primary/10 to-primary/5">
-            <CardHeader>
-              <CardTitle className="text-center">Nota Geral do Perfil</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center space-y-4">
-                <div className="text-6xl font-bold text-primary">{scores.nota_geral}</div>
-                <div className={`text-xl font-semibold ${getNotaStatus(scores.nota_geral).color}`}>
-                  {getNotaStatus(scores.nota_geral).text}
+          {/* Score Card */}
+          <Card className="border-2 border-primary/20 shadow-lg">
+            <CardContent className="pt-8">
+              <div className="text-center space-y-6">
+                <div className="space-y-2">
+                  <div className="text-7xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+                    {scores.nota_geral}
+                  </div>
+                  <Badge 
+                    variant="outline" 
+                    className={`text-lg px-4 py-1 ${getNotaStatus(scores.nota_geral).color}`}
+                  >
+                    {getNotaStatus(scores.nota_geral).text}
+                  </Badge>
                 </div>
-                <Progress value={scores.nota_geral * 10} className="h-3" />
-                <p className="text-sm text-muted-foreground">
-                  Perfil: @{extractedData.nome_usuario} | {extractedData.num_seguidores.toLocaleString()} seguidores
-                </p>
+                
+                <Progress value={scores.nota_geral * 10} className="h-2" />
+                
+                <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+                  <span className="flex items-center gap-1">
+                    <Instagram className="h-4 w-4" />
+                    @{extractedData.nome_usuario}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Users className="h-4 w-4" />
+                    {extractedData.num_seguidores.toLocaleString()} seguidores
+                  </span>
+                </div>
               </div>
             </CardContent>
           </Card>
 
+          {/* Detailed Analysis */}
           <Card>
             <CardHeader>
-              <CardTitle>Análise Detalhada por Critério</CardTitle>
+              <CardTitle>Análise Detalhada</CardTitle>
+              <CardDescription>
+                Pontuação por critério avaliado
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-start gap-3 p-3 rounded-lg border">
-                  {getStatusIcon(scores.foto_perfil)}
-                  <div className="flex-1">
-                    <div className="flex justify-between items-center">
+            <CardContent>
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Foto de Perfil */}
+                <div className="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(scores.foto_perfil)}
                       <h4 className="font-semibold">Foto de Perfil</h4>
-                      <span className={`font-bold ${getStatusColor(scores.foto_perfil)}`}>
-                        {scores.foto_perfil}/5 <Star className="inline h-4 w-4" />
-                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Avaliação: {extractedData.foto_perfil_avaliacao}
-                    </p>
+                    <div className="flex items-center gap-1">
+                      <span className={`text-lg font-bold ${getStatusColor(scores.foto_perfil)}`}>
+                        {scores.foto_perfil}
+                      </span>
+                      <span className="text-sm text-muted-foreground">/5</span>
+                    </div>
                   </div>
+                  <p className="text-sm text-muted-foreground">
+                    {extractedData.foto_perfil_avaliacao}
+                  </p>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-lg border">
-                  {getStatusIcon(scores.nome_usuario)}
-                  <div className="flex-1">
-                    <div className="flex justify-between items-center">
+                {/* Nome de Usuário */}
+                <div className="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(scores.nome_usuario)}
                       <h4 className="font-semibold">Nome de Usuário</h4>
-                      <span className={`font-bold ${getStatusColor(scores.nome_usuario)}`}>
-                        {scores.nome_usuario}/5 <Star className="inline h-4 w-4" />
-                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      @{extractedData.nome_usuario}
-                    </p>
+                    <div className="flex items-center gap-1">
+                      <span className={`text-lg font-bold ${getStatusColor(scores.nome_usuario)}`}>
+                        {scores.nome_usuario}
+                      </span>
+                      <span className="text-sm text-muted-foreground">/5</span>
+                    </div>
                   </div>
+                  <p className="text-sm text-muted-foreground">
+                    @{extractedData.nome_usuario}
+                  </p>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-lg border">
-                  {getStatusIcon(scores.biografia)}
-                  <div className="flex-1">
-                    <div className="flex justify-between items-center">
+                {/* Biografia */}
+                <div className="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(scores.biografia)}
                       <h4 className="font-semibold">Biografia</h4>
-                      <span className={`font-bold ${getStatusColor(scores.biografia)}`}>
-                        {scores.biografia}/5 <Star className="inline h-4 w-4" />
-                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {extractedData.biografia_texto || "Sem biografia"}
-                    </p>
+                    <div className="flex items-center gap-1">
+                      <span className={`text-lg font-bold ${getStatusColor(scores.biografia)}`}>
+                        {scores.biografia}
+                      </span>
+                      <span className="text-sm text-muted-foreground">/5</span>
+                    </div>
                   </div>
+                  <p className="text-sm text-muted-foreground line-clamp-2">
+                    {extractedData.biografia_texto || "Sem biografia"}
+                  </p>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-lg border">
-                  {getStatusIcon(scores.seguidores)}
-                  <div className="flex-1">
-                    <div className="flex justify-between items-center">
-                      <h4 className="font-semibold">Número de Seguidores</h4>
-                      <span className={`font-bold ${getStatusColor(scores.seguidores)}`}>
-                        {scores.seguidores}/5 <Star className="inline h-4 w-4" />
-                      </span>
+                {/* Seguidores */}
+                <div className="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(scores.seguidores)}
+                      <h4 className="font-semibold">Seguidores</h4>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {extractedData.num_seguidores.toLocaleString()} seguidores
-                    </p>
+                    <div className="flex items-center gap-1">
+                      <span className={`text-lg font-bold ${getStatusColor(scores.seguidores)}`}>
+                        {scores.seguidores}
+                      </span>
+                      <span className="text-sm text-muted-foreground">/5</span>
+                    </div>
                   </div>
+                  <p className="text-sm text-muted-foreground">
+                    {extractedData.num_seguidores.toLocaleString()} seguidores
+                  </p>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-lg border">
-                  {getStatusIcon(scores.destaques)}
-                  <div className="flex-1">
-                    <div className="flex justify-between items-center">
+                {/* Destaques */}
+                <div className="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(scores.destaques)}
                       <h4 className="font-semibold">Destaques</h4>
-                      <span className={`font-bold ${getStatusColor(scores.destaques)}`}>
-                        {scores.destaques}/5 <Star className="inline h-4 w-4" />
-                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {extractedData.tem_destaques ? "Possui destaques" : "Sem destaques"}
-                    </p>
+                    <div className="flex items-center gap-1">
+                      <span className={`text-lg font-bold ${getStatusColor(scores.destaques)}`}>
+                        {scores.destaques}
+                      </span>
+                      <span className="text-sm text-muted-foreground">/5</span>
+                    </div>
                   </div>
+                  <p className="text-sm text-muted-foreground">
+                    {extractedData.tem_destaques ? "Possui destaques" : "Sem destaques"}
+                  </p>
                 </div>
 
-                <div className="flex items-start gap-3 p-3 rounded-lg border">
-                  {getStatusIcon(scores.contato)}
-                  <div className="flex-1">
-                    <div className="flex justify-between items-center">
+                {/* Contato */}
+                <div className="p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(scores.contato)}
                       <h4 className="font-semibold">Contato na Bio</h4>
-                      <span className={`font-bold ${getStatusColor(scores.contato)}`}>
-                        {scores.contato}/5 <Star className="inline h-4 w-4" />
-                      </span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {extractedData.tem_contato_visivel ? "Contato visível" : "Sem contato visível"}
-                    </p>
+                    <div className="flex items-center gap-1">
+                      <span className={`text-lg font-bold ${getStatusColor(scores.contato)}`}>
+                        {scores.contato}
+                      </span>
+                      <span className="text-sm text-muted-foreground">/5</span>
+                    </div>
                   </div>
+                  <p className="text-sm text-muted-foreground">
+                    {extractedData.tem_contato_visivel ? "Contato visível" : "Sem contato visível"}
+                  </p>
                 </div>
               </div>
 
-              <Button 
-                className="w-full" 
-                variant="outline"
-                onClick={() => extractedData && formatAvaliacaoInstagramForPDF(perfilInstagram, extractedData, scores!)}
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Exportar Análise em PDF
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Histórico de Avaliações</CardTitle>
-              <CardDescription>Avaliações salvas anteriormente</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {historico.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">Nenhuma avaliação salva ainda.</p>
-              ) : (
-                <div className="space-y-3">
-                  {historico.map((av) => (
-                    <Card key={av.id}>
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <h4 className="font-semibold">@{av.perfil_instagram}</h4>
-                            <p className="text-sm text-muted-foreground">
-                              Nota: {av.scores.nota_geral}/10 | {new Date(av.created_at).toLocaleDateString('pt-BR')}
-                            </p>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              onClick={() => formatAvaliacaoInstagramForPDF(av.perfil_instagram, av.extracted_data, av.scores)}
-                            >
-                              <Download className="h-4 w-4" />
-                            </Button>
-                            <Button size="sm" variant="destructive" onClick={() => handleDelete(av.id)}>
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
+              <div className="mt-6">
+                <Button 
+                  className="w-full" 
+                  onClick={() => extractedData && formatAvaliacaoInstagramForPDF(perfilInstagram, extractedData, scores!)}
+                >
+                  <Download className="mr-2 h-4 w-4" />
+                  Exportar Análise em PDF
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </>
       )}
+
+      {/* History Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Star className="h-5 w-5" />
+            Histórico de Avaliações
+          </CardTitle>
+          <CardDescription>
+            Suas avaliações anteriores salvas
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {historico.length === 0 ? (
+            <div className="text-center py-12">
+              <Instagram className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" />
+              <p className="text-muted-foreground">
+                Nenhuma avaliação salva ainda
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Faça sua primeira análise para começar
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {historico.map((av) => (
+                <Card key={av.id} className="overflow-hidden hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-2">
+                          <Instagram className="h-4 w-4 text-pink-600" />
+                          <h4 className="font-semibold">@{av.perfil_instagram}</h4>
+                        </div>
+                        <Badge 
+                          variant="outline"
+                          className={getNotaStatus(av.scores.nota_geral).color}
+                        >
+                          {av.scores.nota_geral}
+                        </Badge>
+                      </div>
+                      
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(av.created_at).toLocaleDateString('pt-BR', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric'
+                        })}
+                      </div>
+
+                      <div className="flex gap-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="flex-1"
+                          onClick={() => formatAvaliacaoInstagramForPDF(av.perfil_instagram, av.extracted_data, av.scores)}
+                        >
+                          <Download className="h-3 w-3" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="destructive" 
+                          onClick={() => handleDelete(av.id)}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Loading Modal */}
+      <Dialog open={showLoadingModal} onOpenChange={setShowLoadingModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              Analisando seu perfil
+            </DialogTitle>
+            <DialogDescription>
+              Nossa IA está avaliando todos os aspectos do seu perfil do Instagram
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Instagram className="h-6 w-6 text-primary" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium">Processando imagem...</p>
+                <p className="text-xs text-muted-foreground">
+                  Extraindo informações do perfil
+                </p>
+              </div>
+            </div>
+            <Progress value={50} className="h-2" />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
