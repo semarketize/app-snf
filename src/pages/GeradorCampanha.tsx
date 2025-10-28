@@ -6,11 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Loader2, Sparkles, Download, Save, Edit, Trash2 } from "lucide-react";
+import { Loader2, Sparkles, Download, Save, Edit, Trash2, MapPin, CheckCircle2, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { exportToPDF, formatRoteiroVSEForPDF } from "@/lib/pdfExport";
+import { VSE_TOM_VOZ_OPTIONS, VSE_CTA_OPTIONS, VSE_VALIDATION_RULES, getTomVozLabel } from "@/lib/vseConstants";
 
 export default function GeradorCampanha() {
   const { user } = useAuth();
@@ -19,12 +22,14 @@ export default function GeradorCampanha() {
   const [planos, setPlanos] = useState<any[]>([]);
   const [roteiros, setRoteiros] = useState<any[]>([]);
   const [planoSelecionado, setPlanoSelecionado] = useState("");
+  const [planoDetalhe, setPlanoDetalhe] = useState<any>(null);
   const [tomVoz, setTomVoz] = useState("");
   const [objetivoCTA, setObjetivoCTA] = useState("");
   const [roteiroGerado, setRoteiroGerado] = useState<any>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [editedRoteiro, setEditedRoteiro] = useState<any>(null);
+  const [qualityBadges, setQualityBadges] = useState<string[]>([]);
 
   useEffect(() => {
     loadPlanos();
@@ -58,6 +63,41 @@ export default function GeradorCampanha() {
     }
   };
 
+  const validateRoteiro = (roteiro: any): string[] => {
+    const badges: string[] = [];
+    
+    // Validar número de cenas
+    const numCenas = roteiro.roteiro_detalhado?.length || 0;
+    if (numCenas >= VSE_VALIDATION_RULES.MIN_SCENES && numCenas <= VSE_VALIDATION_RULES.MAX_SCENES) {
+      badges.push(`${numCenas} cenas detalhadas`);
+    }
+    
+    // Validar duração
+    const duracao = roteiro.duracao_estimada || '';
+    if (duracao.includes('40') || duracao.includes('50') || duracao.includes('60')) {
+      badges.push('Duração otimizada');
+    }
+    
+    // Verificar marcadores I·C·DC
+    const temMarcadores = roteiro.roteiro_detalhado?.some((cena: any) => 
+      cena.narracao?.includes('[I]') || cena.narracao?.includes('[C]') || cena.narracao?.includes('[DC]')
+    );
+    if (temMarcadores) {
+      badges.push('Estrutura I·C·DC completa');
+    }
+    
+    // Verificar detalhamento das cenas
+    const cenasDetalhadas = roteiro.roteiro_detalhado?.every((cena: any) => 
+      cena.cena?.length >= VSE_VALIDATION_RULES.MIN_SCENE_CHAR_LENGTH &&
+      cena.narracao?.length >= VSE_VALIDATION_RULES.MIN_SCENE_CHAR_LENGTH
+    );
+    if (cenasDetalhadas) {
+      badges.push('Cenas ricamente detalhadas');
+    }
+    
+    return badges;
+  };
+
   const handleGerar = async () => {
     if (!planoSelecionado || !tomVoz || !objetivoCTA) {
       toast({
@@ -79,11 +119,25 @@ export default function GeradorCampanha() {
 
       if (error) throw error;
 
+      // Validar roteiro gerado
+      const badges = validateRoteiro(data.roteiro);
+      setQualityBadges(badges);
+
+      // Validação adicional
+      const numCenas = data.roteiro.roteiro_detalhado?.length || 0;
+      if (numCenas < VSE_VALIDATION_RULES.MIN_SCENES) {
+        toast({
+          title: "Aviso de qualidade",
+          description: `O roteiro gerado tem apenas ${numCenas} cenas. Recomendamos pelo menos ${VSE_VALIDATION_RULES.MIN_SCENES} para melhor engajamento.`,
+          variant: "default",
+        });
+      }
+
       setRoteiroGerado(data.roteiro);
       setEditedRoteiro(data.roteiro);
       toast({
         title: "Roteiro gerado!",
-        description: "Seu roteiro VSE foi criado com sucesso.",
+        description: "Seu roteiro VSE UGC foi criado com sucesso.",
       });
     } catch (error: any) {
       toast({
@@ -98,6 +152,31 @@ export default function GeradorCampanha() {
 
   const handleSave = async () => {
     if (!user || !roteiroGerado) return;
+
+    // Validação antes de salvar
+    const numCenas = editedRoteiro.roteiro_detalhado?.length || 0;
+    if (numCenas < VSE_VALIDATION_RULES.MIN_SCENES) {
+      toast({
+        title: "Validação falhou",
+        description: `O roteiro deve ter pelo menos ${VSE_VALIDATION_RULES.MIN_SCENES} cenas. Atualmente tem ${numCenas}.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const cenasInvalidas = editedRoteiro.roteiro_detalhado?.filter((cena: any) => 
+      cena.cena?.length < VSE_VALIDATION_RULES.MIN_SCENE_CHAR_LENGTH ||
+      cena.narracao?.length < VSE_VALIDATION_RULES.MIN_SCENE_CHAR_LENGTH
+    );
+
+    if (cenasInvalidas?.length > 0) {
+      toast({
+        title: "Validação falhou",
+        description: `${cenasInvalidas.length} cena(s) tem descrição ou narração muito curta (mínimo ${VSE_VALIDATION_RULES.MIN_SCENE_CHAR_LENGTH} caracteres).`,
+        variant: "destructive",
+      });
+      return;
+    }
 
     try {
       const { error } = await supabase.from('vse_roteiro').insert([{
@@ -150,89 +229,171 @@ export default function GeradorCampanha() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold">Gerador de Campanha VSE</h1>
-        <p className="text-muted-foreground">Crie roteiros de vídeo de super engajamento com IA</p>
-      </div>
+    <TooltipProvider>
+      <div className="space-y-6 max-w-4xl mx-auto">
+        <div>
+          <h1 className="text-3xl font-bold">Gerador de Campanha VSE UGC</h1>
+          <p className="text-muted-foreground">Crie roteiros de vídeo autênticos com metodologia I·C·DC</p>
+        </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Configuração do Roteiro</CardTitle>
-          <CardDescription>Defina os parâmetros para gerar seu roteiro VSE</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label>Plano de Marketing Base</Label>
-            <Select value={planoSelecionado} onValueChange={setPlanoSelecionado}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione um plano..." />
-              </SelectTrigger>
-              <SelectContent>
-                {planos.map((plano) => (
-                  <SelectItem key={plano.id} value={plano.id}>
-                    {plano.nome_empresa} - {plano.tipo_negocio}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <Card>
+          <CardHeader>
+            <div className="flex items-start justify-between">
+              <div>
+                <CardTitle>Configuração do Roteiro</CardTitle>
+                <CardDescription>Defina os parâmetros para gerar seu roteiro VSE UGC</CardDescription>
+              </div>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <Info className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  <p className="text-sm">VSE UGC = Vídeo de Super Engajamento com pegada User-Generated Content. Roteiros otimizados para filmagem com celular e autenticidade máxima.</p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label>Plano de Marketing Base</Label>
+              <Select 
+                value={planoSelecionado} 
+                onValueChange={(value) => {
+                  setPlanoSelecionado(value);
+                  const plano = planos.find(p => p.id === value);
+                  setPlanoDetalhe(plano);
+                }}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione um plano..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {planos.map((plano) => (
+                    <SelectItem key={plano.id} value={plano.id}>
+                      {plano.nome_empresa} - {plano.tipo_negocio}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              {planoDetalhe && (
+                <div className="mt-2 p-3 bg-muted/50 rounded-md border border-border">
+                  <div className="flex items-center gap-2 text-sm">
+                    <MapPin className="h-4 w-4 text-primary" />
+                    <span className="font-medium">Localização:</span>
+                    <span className="text-muted-foreground">
+                      {planoDetalhe.regiao_atendimento || 'Não especificado'}
+                      {planoDetalhe.cidade && ` - ${planoDetalhe.cidade}`}
+                      {planoDetalhe.estado && `/${planoDetalhe.estado}`}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Este roteiro será otimizado para negócio local
+                  </p>
+                </div>
+              )}
+            </div>
 
-          <div>
-            <Label>Tom de Voz</Label>
-            <Select value={tomVoz} onValueChange={setTomVoz}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione o tom..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Entusiasmado">Entusiasmado</SelectItem>
-                <SelectItem value="Profissional">Profissional</SelectItem>
-                <SelectItem value="Amigável">Amigável</SelectItem>
-                <SelectItem value="Confiante">Confiante</SelectItem>
-                <SelectItem value="Inspirador">Inspirador</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Label>Tom de Voz</Label>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Info className="h-3 w-3 text-muted-foreground cursor-help" />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    <p className="text-sm">Define como o roteiro será narrado. UGC Autêntico é recomendado para máxima credibilidade.</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <Select value={tomVoz} onValueChange={setTomVoz}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o tom..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {VSE_TOM_VOZ_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {tomVoz && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  {VSE_TOM_VOZ_OPTIONS.find(o => o.value === tomVoz)?.description}
+                </p>
+              )}
+            </div>
 
-          <div>
-            <Label>Objetivo/CTA</Label>
-            <Select value={objetivoCTA} onValueChange={setObjetivoCTA}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione o objetivo..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Comercial">Comercial (venda direta)</SelectItem>
-                <SelectItem value="Seguir o Perfil">Seguir o Perfil</SelectItem>
-                <SelectItem value="Sem CTA Direto">Sem CTA Direto (branding)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <Label>Objetivo/CTA</Label>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Info className="h-3 w-3 text-muted-foreground cursor-help" />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    <p className="text-sm">Define o objetivo final do vídeo e como ele será encerrado.</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+              <Select value={objetivoCTA} onValueChange={setObjetivoCTA}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o objetivo..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {VSE_CTA_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {objetivoCTA && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  {VSE_CTA_OPTIONS.find(o => o.value === objetivoCTA)?.description}
+                </p>
+              )}
+            </div>
 
-          <Button onClick={handleGerar} disabled={loading} className="w-full">
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Gerando roteiro...
-              </>
-            ) : (
-              <>
-                <Sparkles className="mr-2 h-4 w-4" />
-                Gerar Roteiro VSE
-              </>
-            )}
-          </Button>
-        </CardContent>
-      </Card>
+            <Button onClick={handleGerar} disabled={loading} className="w-full">
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Gerando roteiro UGC...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Gerar Roteiro VSE UGC
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
 
       {roteiroGerado && (
         <Card>
           <CardHeader>
             <div className="flex justify-between items-start">
-              <div>
+              <div className="flex-1">
                 <CardTitle>{editMode ? "Editando Roteiro" : editedRoteiro.titulo_impactante}</CardTitle>
                 <CardDescription>Duração estimada: {editedRoteiro.duracao_estimada}</CardDescription>
+                
+                {qualityBadges.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    {qualityBadges.map((badge, idx) => (
+                      <Badge key={idx} variant="secondary" className="gap-1">
+                        <CheckCircle2 className="h-3 w-3" />
+                        {badge}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-shrink-0">
                 <Button
                   onClick={() => setEditMode(!editMode)}
                   size="sm"
@@ -416,6 +577,7 @@ export default function GeradorCampanha() {
           )}
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </TooltipProvider>
   );
 }
