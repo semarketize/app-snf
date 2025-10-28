@@ -1,22 +1,24 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.58.0';
+import { z } from 'https://deno.land/x/zod@v3.22.4/mod.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-interface ProfileData {
-  full_name?: string;
-  email?: string;
-  cargo?: string;
-  nome_empresa?: string;
-  segmento?: string;
-  cnpj?: string;
-  cpf?: string;
-  faixa_faturamento?: string;
-  instagram_handle?: string;
-  seguidores_iniciais?: number;
-}
+// Comprehensive input validation schema
+const profileSchema = z.object({
+  full_name: z.string().trim().max(100).optional(),
+  email: z.string().trim().email().max(255).optional(),
+  cargo: z.string().max(50).optional(),
+  nome_empresa: z.string().max(200).optional(),
+  segmento: z.string().max(100).optional(),
+  cnpj: z.string().regex(/^\d{14}$/).optional().or(z.literal('')),
+  cpf: z.string().regex(/^\d{11}$/).optional().or(z.literal('')),
+  faixa_faturamento: z.string().max(50).optional(),
+  instagram_handle: z.string().max(50).optional(),
+  seguidores_iniciais: z.number().int().min(0).max(999999999).optional(),
+});
 
 Deno.serve(async (req) => {
   // Handle CORS preflight requests
@@ -102,8 +104,9 @@ Deno.serve(async (req) => {
     }
 
     if (req.method === 'POST') {
-      // Update profile with encryption
-      const profileData: ProfileData = await req.json();
+      // Update profile with encryption and validation
+      const body = await req.json();
+      const profileData = profileSchema.parse(body);
 
       // Encrypt CPF if provided
       if (profileData.cpf) {
@@ -167,6 +170,15 @@ Deno.serve(async (req) => {
     );
   } catch (error) {
     console.error('Unexpected error in manage-profile:', error);
+    
+    // Handle validation errors
+    if (error instanceof z.ZodError) {
+      return new Response(
+        JSON.stringify({ error: 'Dados inválidos fornecidos' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    
     return new Response(
       JSON.stringify({ error: 'Internal server error' }),
       { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
