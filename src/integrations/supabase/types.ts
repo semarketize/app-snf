@@ -302,6 +302,27 @@ export type Database = {
         }
         Relationships: []
       }
+      secure_config: {
+        Row: {
+          created_at: string | null
+          id: string
+          key: string
+          value: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          key: string
+          value: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          key?: string
+          value?: string
+        }
+        Relationships: []
+      }
       user_credits: {
         Row: {
           created_at: string | null
@@ -412,14 +433,18 @@ export type Database = {
         Args: { p_credit_type: string; p_metadata?: Json; p_user_id: string }
         Returns: boolean
       }
-      decrypt_pii: {
-        Args: { ciphertext: string; encryption_key: string }
-        Returns: string
-      }
-      encrypt_pii: {
-        Args: { encryption_key: string; plaintext: string }
-        Returns: string
-      }
+      decrypt_pii:
+        | { Args: { ciphertext: string }; Returns: string }
+        | {
+            Args: { ciphertext: string; encryption_key: string }
+            Returns: string
+          }
+      encrypt_pii:
+        | { Args: { plaintext: string }; Returns: string }
+        | {
+            Args: { encryption_key: string; plaintext: string }
+            Returns: string
+          }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
