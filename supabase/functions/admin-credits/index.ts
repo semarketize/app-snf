@@ -75,10 +75,13 @@ serve(async (req) => {
 
         return new Response(
           JSON.stringify({
+            total_credits_total: totalRemaining + totalConsumed,
+            total_credits_consumed: totalConsumed,
+            users_with_credits: (stats?.length || 0) - usersWithoutCredits,
+            users_without_credits: usersWithoutCredits,
             totalRemaining,
             totalConsumed,
             avgRemaining: Math.round(avgRemaining * 100) / 100,
-            usersWithoutCredits,
             totalUsers: stats?.length || 0,
             consumedLast30Days
           }),
@@ -131,11 +134,16 @@ serve(async (req) => {
         .select('*')
         .in('user_id', userIds);
 
-      // Merge data
-      const users = profiles?.map(profile => ({
-        ...profile,
-        user_credits: allCredits?.filter(c => c.user_id === profile.id) || []
-      })) || [];
+      // Merge data with flat structure
+      const users = profiles?.map(profile => {
+        const userCredit = allCredits?.find(c => c.user_id === profile.id);
+        return {
+          ...profile,
+          credits_remaining: userCredit?.credits_remaining ?? 0,
+          credits_total: userCredit?.credits_total ?? 50,
+          user_credits: allCredits?.filter(c => c.user_id === profile.id) || []
+        };
+      }) || [];
 
       return new Response(
         JSON.stringify({ 

@@ -49,11 +49,11 @@ serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const path = url.pathname.split('/').filter(Boolean);
-    const action = path[path.length - 1];
+    const action = url.searchParams.get('action');
 
     if (req.method === 'GET') {
-      if (action === 'admin-analytics' || action === 'overview') {
+      // Default overview stats (no action or action=overview)
+      if (!action || action === 'overview') {
         // Get comprehensive stats
         const { count: totalUsers } = await supabaseAdmin
           .from('profiles')
@@ -118,30 +118,23 @@ serve(async (req) => {
           .select('*', { count: 'exact', head: true })
           .gte('created_at', thisMonth.toISOString());
 
+        // Return flat structure expected by frontend
         return new Response(
           JSON.stringify({
-            users: {
-              total: totalUsers || 0,
-              active: activeUsers || 0,
-              inactive: (totalUsers || 0) - (activeUsers || 0),
-              superAdmins: superAdmins || 0,
-              admins: admins || 0,
-              today: usersToday || 0,
-              thisWeek: usersThisWeek || 0,
-              thisMonth: usersThisMonth || 0
-            },
-            credits: {
-              totalRemaining: totalCreditsRemaining,
-              totalConsumed: totalCreditsConsumed,
-              avgPerUser: credits?.length ? Math.round(totalCreditsRemaining / credits.length) : 0
-            },
-            activity: {
-              planosMarketing: totalPlanos || 0,
-              avaliacoesInstagram: totalAvaliacoes || 0,
-              roteirosVse: totalRoteiros || 0,
-              campanhasFanometro: totalCampanhas || 0,
-              total: (totalPlanos || 0) + (totalAvaliacoes || 0) + (totalRoteiros || 0) + (totalCampanhas || 0)
-            }
+            total_users: totalUsers || 0,
+            active_users: activeUsers || 0,
+            inactive_users: (totalUsers || 0) - (activeUsers || 0),
+            super_admins: superAdmins || 0,
+            admins: admins || 0,
+            total_credits_remaining: totalCreditsRemaining,
+            total_credits_consumed: totalCreditsConsumed,
+            total_planos_marketing: totalPlanos || 0,
+            total_avaliacoes_instagram: totalAvaliacoes || 0,
+            total_roteiros_vse: totalRoteiros || 0,
+            total_campanhas_fanometro: totalCampanhas || 0,
+            users_today: usersToday || 0,
+            users_this_week: usersThisWeek || 0,
+            users_this_month: usersThisMonth || 0
           }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
@@ -168,8 +161,9 @@ serve(async (req) => {
           });
         }
 
+        // Return array directly, not wrapped in object
         return new Response(
-          JSON.stringify({ growth: months }),
+          JSON.stringify(months),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
