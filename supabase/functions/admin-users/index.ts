@@ -183,12 +183,20 @@ serve(async (req) => {
         .select('*')
         .in('user_id', userIds);
 
-      // Merge data
-      const users = profiles?.map(profile => ({
-        ...profile,
-        user_credits: allCredits?.filter(c => c.user_id === profile.id) || [],
-        user_roles: allRoles?.filter(r => r.user_id === profile.id) || []
-      })) || [];
+      // Merge data with flat structure expected by frontend
+      const users = profiles?.map(profile => {
+        const userCredit = allCredits?.find(c => c.user_id === profile.id);
+        const userRole = allRoles?.find(r => r.user_id === profile.id);
+        return {
+          ...profile,
+          credits_remaining: userCredit?.credits_remaining ?? 0,
+          credits_total: userCredit?.credits_total ?? 50,
+          role: userRole?.role || 'user',
+          company_name: profile.nome_empresa,
+          user_credits: allCredits?.filter(c => c.user_id === profile.id) || [],
+          user_roles: allRoles?.filter(r => r.user_id === profile.id) || []
+        };
+      }) || [];
 
       return new Response(
         JSON.stringify({ 
