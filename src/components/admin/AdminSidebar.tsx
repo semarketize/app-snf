@@ -8,6 +8,7 @@ import {
   FileText,
   ArrowLeft,
   Shield,
+  Settings,
 } from "lucide-react";
 
 const adminMenuItems = [
@@ -16,6 +17,7 @@ const adminMenuItems = [
   { title: "Créditos", url: "/admin/credits", icon: Coins },
   { title: "Assinaturas", url: "/admin/subscriptions", icon: CreditCard },
   { title: "Logs de Auditoria", url: "/admin/audit-logs", icon: FileText },
+  { title: "Configurações", url: "/admin/settings", icon: Settings },
 ];
 
 interface AdminSidebarProps {

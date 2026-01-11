@@ -25,6 +25,7 @@ import AdminUserDetails from "./pages/admin/AdminUserDetails";
 import AdminCredits from "./pages/admin/AdminCredits";
 import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
 import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -54,6 +55,7 @@ const App = () => (
               <Route path="credits" element={<AdminCredits />} />
               <Route path="subscriptions" element={<AdminSubscriptions />} />
               <Route path="audit-logs" element={<AdminAuditLogs />} />
+              <Route path="settings" element={<AdminSettings />} />
             </Route>
             {/* User Routes */}
             <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
