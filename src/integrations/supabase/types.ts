@@ -50,6 +50,39 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          metadata: Json | null
+          severity: string
+          title: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          metadata?: Json | null
+          severity?: string
+          title: string
+          type?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          metadata?: Json | null
+          severity?: string
+          title?: string
+          type?: string
+        }
+        Relationships: []
+      }
       avaliacao_instagram: {
         Row: {
           created_at: string
@@ -647,6 +680,16 @@ export type Database = {
       consume_credit: {
         Args: { p_credit_type: string; p_metadata?: Json; p_user_id: string }
         Returns: boolean
+      }
+      create_admin_notification: {
+        Args: {
+          p_message: string
+          p_metadata?: Json
+          p_severity?: string
+          p_title: string
+          p_type: string
+        }
+        Returns: string
       }
       decrypt_pii:
         | { Args: { ciphertext: string }; Returns: string }
