@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Home, Target, Instagram, BarChart3, Video } from "lucide-react";
+import { Home, Target, Instagram, BarChart3, Video, Shield } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
 
 interface AppSidebarProps {
   sidebarOpen: boolean;
@@ -20,6 +21,7 @@ const menuItems = [
 export const AppSidebar = ({ sidebarOpen, setSidebarOpen, sidebarExpanded }: AppSidebarProps) => {
   const location = useLocation();
   const [isHovered, setIsHovered] = useState(false);
+  const { isSuperAdmin } = useAdminAuth();
   
   const shouldExpand = sidebarExpanded || isHovered;
 
@@ -60,6 +62,22 @@ export const AppSidebar = ({ sidebarOpen, setSidebarOpen, sidebarExpanded }: App
               </NavLink>
             );
           })}
+          {isSuperAdmin && (
+            <NavLink
+              to="/admin"
+              className={cn(
+                "flex items-center gap-3 px-3 py-3 rounded-lg transition-all mt-4 border-t pt-4",
+                "text-red-600 hover:bg-red-50"
+              )}
+            >
+              <Shield className="w-5 h-5 shrink-0" />
+              {shouldExpand && (
+                <span className="text-sm font-medium whitespace-nowrap">
+                  Painel Admin
+                </span>
+              )}
+            </NavLink>
+          )}
         </nav>
       </aside>
 
@@ -96,6 +114,16 @@ export const AppSidebar = ({ sidebarOpen, setSidebarOpen, sidebarExpanded }: App
                   </NavLink>
                 );
               })}
+              {isSuperAdmin && (
+                <NavLink
+                  to="/admin"
+                  onClick={() => setSidebarOpen(false)}
+                  className="flex items-center gap-3 px-3 py-3 rounded-lg transition-all mt-4 border-t pt-4 text-red-600 hover:bg-red-50"
+                >
+                  <Shield className="w-5 h-5 shrink-0" />
+                  <span className="text-sm font-medium">Painel Admin</span>
+                </NavLink>
+              )}
             </nav>
           </aside>
         </>

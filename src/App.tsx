@@ -6,6 +6,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { AdminProtectedRoute } from "@/components/admin/AdminProtectedRoute";
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import PlanoMarketing from "./pages/PlanoMarketing";
@@ -16,6 +18,13 @@ import GeradorCampanha from "./pages/GeradorCampanha";
 import Perfil from "./pages/Perfil";
 import ComprarCreditos from "./pages/ComprarCreditos";
 import NotFound from "./pages/NotFound";
+// Admin Pages
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
+import AdminUserDetails from "./pages/admin/AdminUserDetails";
+import AdminCredits from "./pages/admin/AdminCredits";
+import AdminSubscriptions from "./pages/admin/AdminSubscriptions";
+import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -37,6 +46,16 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/auth" element={<Auth />} />
+            {/* Admin Routes */}
+            <Route path="/admin" element={<AdminProtectedRoute><AdminLayout /></AdminProtectedRoute>}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="users/:id" element={<AdminUserDetails />} />
+              <Route path="credits" element={<AdminCredits />} />
+              <Route path="subscriptions" element={<AdminSubscriptions />} />
+              <Route path="audit-logs" element={<AdminAuditLogs />} />
+            </Route>
+            {/* User Routes */}
             <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
               <Route path="/" element={<Dashboard />} />
               <Route path="/plano-marketing" element={<PlanoMarketing />} />
