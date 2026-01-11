@@ -11,3 +11,15 @@ verify_jwt = true
 
 [functions.manage-profile]
 verify_jwt = true
+
+[functions.admin-users]
+verify_jwt = true
+
+[functions.admin-credits]
+verify_jwt = true
+
+[functions.admin-analytics]
+verify_jwt = true
+
+[functions.admin-subscriptions]
+verify_jwt = true

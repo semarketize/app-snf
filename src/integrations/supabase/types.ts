@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_logs: {
+        Row: {
+          action_description: string | null
+          action_type: string
+          admin_id: string
+          created_at: string
+          details: Json | null
+          id: string
+          ip_address: string | null
+          target_user_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action_description?: string | null
+          action_type: string
+          admin_id: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          target_user_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action_description?: string | null
+          action_type?: string
+          admin_id?: string
+          created_at?: string
+          details?: Json | null
+          id?: string
+          ip_address?: string | null
+          target_user_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       avaliacao_instagram: {
         Row: {
           created_at: string
@@ -248,6 +284,8 @@ export type Database = {
           cnpj: string | null
           cpf: string | null
           created_at: string
+          deactivated_at: string | null
+          deactivated_by: string | null
           email: string
           faixa_faturamento:
             | Database["public"]["Enums"]["faixa_faturamento_type"]
@@ -255,6 +293,9 @@ export type Database = {
           full_name: string
           id: string
           instagram_handle: string | null
+          is_active: boolean
+          last_login_at: string | null
+          login_count: number
           login_expiration: string | null
           nome_empresa: string | null
           remember_login: boolean | null
@@ -267,6 +308,8 @@ export type Database = {
           cnpj?: string | null
           cpf?: string | null
           created_at?: string
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           email: string
           faixa_faturamento?:
             | Database["public"]["Enums"]["faixa_faturamento_type"]
@@ -274,6 +317,9 @@ export type Database = {
           full_name: string
           id: string
           instagram_handle?: string | null
+          is_active?: boolean
+          last_login_at?: string | null
+          login_count?: number
           login_expiration?: string | null
           nome_empresa?: string | null
           remember_login?: boolean | null
@@ -286,6 +332,8 @@ export type Database = {
           cnpj?: string | null
           cpf?: string | null
           created_at?: string
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           email?: string
           faixa_faturamento?:
             | Database["public"]["Enums"]["faixa_faturamento_type"]
@@ -293,6 +341,9 @@ export type Database = {
           full_name?: string
           id?: string
           instagram_handle?: string | null
+          is_active?: boolean
+          last_login_at?: string | null
+          login_count?: number
           login_expiration?: string | null
           nome_empresa?: string | null
           remember_login?: boolean | null
@@ -320,6 +371,87 @@ export type Database = {
           id?: string
           key?: string
           value?: string
+        }
+        Relationships: []
+      }
+      subscription_plans: {
+        Row: {
+          billing_period: string
+          created_at: string
+          currency: string
+          description: string | null
+          features: Json | null
+          id: string
+          is_active: boolean
+          is_default: boolean
+          monthly_credits: number
+          name: string
+          price: number
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          billing_period?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          monthly_credits?: number
+          name: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          billing_period?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          features?: Json | null
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          monthly_credits?: number
+          name?: string
+          price?: number
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      system_settings: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
         }
         Relationships: []
       }
@@ -377,6 +509,68 @@ export type Database = {
         }
         Relationships: []
       }
+      user_subscriptions: {
+        Row: {
+          cancellation_reason: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          end_date: string | null
+          id: string
+          last_payment_date: string | null
+          next_billing_date: string | null
+          payment_method: string | null
+          plan_id: string | null
+          start_date: string
+          status: string
+          trial_ends_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          last_payment_date?: string | null
+          next_billing_date?: string | null
+          payment_method?: string | null
+          plan_id?: string | null
+          start_date?: string
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          last_payment_date?: string | null
+          next_billing_date?: string | null
+          payment_method?: string | null
+          plan_id?: string | null
+          start_date?: string
+          status?: string
+          trial_ends_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vse_roteiro: {
         Row: {
           created_at: string
@@ -429,6 +623,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_credits: {
+        Args: {
+          p_amount: number
+          p_operation: string
+          p_reason?: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      admin_set_user_role: {
+        Args: {
+          p_action?: string
+          p_role: Database["public"]["Enums"]["app_role"]
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      admin_toggle_user_status: {
+        Args: { p_is_active: boolean; p_reason?: string; p_user_id: string }
+        Returns: boolean
+      }
       consume_credit: {
         Args: { p_credit_type: string; p_metadata?: Json; p_user_id: string }
         Returns: boolean
@@ -445,6 +660,7 @@ export type Database = {
             Args: { encryption_key: string; plaintext: string }
             Returns: string
           }
+      get_admin_stats: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -456,10 +672,20 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      log_admin_action: {
+        Args: {
+          p_action_description: string
+          p_action_type: string
+          p_details?: Json
+          p_target_user_id?: string
+        }
+        Returns: string
+      }
       reset_monthly_credits: { Args: never; Returns: undefined }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "super_admin"
       cargo_type:
         | "CEO"
         | "Diretor"
@@ -613,7 +839,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "super_admin"],
       cargo_type: [
         "CEO",
         "Diretor",
