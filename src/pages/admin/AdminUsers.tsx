@@ -14,6 +14,7 @@ import {
   KeyRound,
   ChevronLeft,
   ChevronRight,
+  UserPlus,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -45,6 +46,7 @@ import { UserStatusBadge } from "@/components/admin/UserStatusBadge";
 import { RoleBadge } from "@/components/admin/RoleBadge";
 import { CreditBar } from "@/components/admin/CreditBar";
 import { AdminActionDialog } from "@/components/admin/AdminActionDialog";
+import { CreateUserDialog } from "@/components/admin/CreateUserDialog";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -54,6 +56,7 @@ export default function AdminUsers() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [actionDialog, setActionDialog] = useState<{
     open: boolean;
     type: "activate" | "deactivate" | "reset-password" | null;
@@ -121,7 +124,7 @@ export default function AdminUsers() {
   });
 
   const resetPasswordMutation = useMutation({
-    mutationFn: async (userId: string) => {
+    mutationFn: async ({ userId, email }: { userId: string; email: string }) => {
       const { data: session } = await supabase.auth.getSession();
       const response = await fetch(
         `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/admin-users?action=reset-password`,
@@ -131,7 +134,7 @@ export default function AdminUsers() {
             Authorization: `Bearer ${session.session?.access_token}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ userId }),
+          body: JSON.stringify({ userId, email }),
         }
       );
       if (!response.ok) throw new Error("Failed to reset password");
@@ -155,11 +158,17 @@ export default function AdminUsers() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Gerenciamento de Usuários</h1>
-        <p className="text-muted-foreground">
-          Visualize e gerencie todos os usuários do sistema
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Gerenciamento de Usuários</h1>
+          <p className="text-muted-foreground">
+            Visualize e gerencie todos os usuários do sistema
+          </p>
+        </div>
+        <Button onClick={() => setCreateDialogOpen(true)}>
+          <UserPlus className="h-4 w-4 mr-2" />
+          Novo Usuário
+        </Button>
       </div>
 
       {/* Filters */}
@@ -428,8 +437,14 @@ export default function AdminUsers() {
         title="Resetar Senha"
         description={`Um link de redefinição de senha será enviado para ${actionDialog.user?.email}.`}
         confirmLabel="Enviar Link"
-        onConfirm={() => resetPasswordMutation.mutate(actionDialog.user.id)}
+        onConfirm={() => resetPasswordMutation.mutate({ userId: actionDialog.user.id, email: actionDialog.user.email })}
         isLoading={resetPasswordMutation.isPending}
+      />
+
+      {/* Create User Dialog */}
+      <CreateUserDialog
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
       />
     </div>
   );
