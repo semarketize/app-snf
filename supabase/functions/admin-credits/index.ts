@@ -49,46 +49,10 @@ serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const path = url.pathname.split('/').filter(Boolean);
-    const action = path[path.length - 1];
+    const action = url.searchParams.get('action');
 
     if (req.method === 'GET') {
-      if (action === 'admin-credits' || action === 'list') {
-        // List all users with their credits
-        const page = parseInt(url.searchParams.get('page') || '1');
-        const limit = parseInt(url.searchParams.get('limit') || '20');
-        const search = url.searchParams.get('search') || '';
-        const offset = (page - 1) * limit;
-
-        let query = supabaseAdmin
-          .from('profiles')
-          .select(`
-            id, full_name, email, nome_empresa,
-            user_credits(*)
-          `, { count: 'exact' });
-
-        if (search) {
-          query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%`);
-        }
-
-        const { data: users, error, count } = await query
-          .order('created_at', { ascending: false })
-          .range(offset, offset + limit - 1);
-
-        if (error) throw error;
-
-        return new Response(
-          JSON.stringify({ 
-            users, 
-            total: count, 
-            page, 
-            limit,
-            totalPages: Math.ceil((count || 0) / limit)
-          }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
+      // Stats endpoint
       if (action === 'stats') {
         // Get credit statistics
         const { data: stats } = await supabaseAdmin
@@ -139,6 +103,50 @@ serve(async (req) => {
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+
+      // Default: List all users with their credits
+      const page = parseInt(url.searchParams.get('page') || '1');
+      const limit = parseInt(url.searchParams.get('limit') || '20');
+      const search = url.searchParams.get('search') || '';
+      const offset = (page - 1) * limit;
+
+      let query = supabaseAdmin
+        .from('profiles')
+        .select('id, full_name, email, nome_empresa', { count: 'exact' });
+
+      if (search) {
+        query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%`);
+      }
+
+      const { data: profiles, error, count } = await query
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      if (error) throw error;
+
+      // Fetch credits separately
+      const userIds = profiles?.map(p => p.id) || [];
+      const { data: allCredits } = await supabaseAdmin
+        .from('user_credits')
+        .select('*')
+        .in('user_id', userIds);
+
+      // Merge data
+      const users = profiles?.map(profile => ({
+        ...profile,
+        user_credits: allCredits?.filter(c => c.user_id === profile.id) || []
+      })) || [];
+
+      return new Response(
+        JSON.stringify({ 
+          users, 
+          total: count, 
+          page, 
+          limit,
+          totalPages: Math.ceil((count || 0) / limit)
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
     if (req.method === 'POST') {
