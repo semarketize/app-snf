@@ -50,53 +50,12 @@ serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const path = url.pathname.split('/').filter(Boolean);
-    const action = path[path.length - 1];
+    const userId = url.searchParams.get('userId');
+    const action = url.searchParams.get('action');
 
-    // Handle different actions
+    // Handle GET requests
     if (req.method === 'GET') {
-      if (action === 'admin-users' || action === 'list') {
-        // List all users with pagination
-        const page = parseInt(url.searchParams.get('page') || '1');
-        const limit = parseInt(url.searchParams.get('limit') || '20');
-        const search = url.searchParams.get('search') || '';
-        const status = url.searchParams.get('status') || '';
-        const offset = (page - 1) * limit;
-
-        let query = supabaseAdmin
-          .from('profiles')
-          .select('*, user_credits(*), user_roles(*)', { count: 'exact' });
-
-        if (search) {
-          query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%,nome_empresa.ilike.%${search}%`);
-        }
-
-        if (status === 'active') {
-          query = query.eq('is_active', true);
-        } else if (status === 'inactive') {
-          query = query.eq('is_active', false);
-        }
-
-        const { data: users, error, count } = await query
-          .order('created_at', { ascending: false })
-          .range(offset, offset + limit - 1);
-
-        if (error) throw error;
-
-        return new Response(
-          JSON.stringify({ 
-            users, 
-            total: count, 
-            page, 
-            limit,
-            totalPages: Math.ceil((count || 0) / limit)
-          }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-
       // Get single user details
-      const userId = url.searchParams.get('userId');
       if (userId) {
         const { data: profile, error: profileError } = await supabaseAdmin
           .from('profiles')
@@ -183,16 +142,55 @@ serve(async (req) => {
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
+
+      // List all users with pagination (default action)
+      const page = parseInt(url.searchParams.get('page') || '1');
+      const limit = parseInt(url.searchParams.get('limit') || '20');
+      const search = url.searchParams.get('search') || '';
+      const status = url.searchParams.get('status') || '';
+      const offset = (page - 1) * limit;
+
+      let query = supabaseAdmin
+        .from('profiles')
+        .select('*, user_credits(*), user_roles(*)', { count: 'exact' });
+
+      if (search) {
+        query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%,nome_empresa.ilike.%${search}%`);
+      }
+
+      if (status === 'active') {
+        query = query.eq('is_active', true);
+      } else if (status === 'inactive') {
+        query = query.eq('is_active', false);
+      }
+
+      const { data: users, error, count } = await query
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit - 1);
+
+      if (error) throw error;
+
+      return new Response(
+        JSON.stringify({ 
+          users, 
+          total: count, 
+          page, 
+          limit,
+          totalPages: Math.ceil((count || 0) / limit)
+        }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
     }
 
+    // Handle POST requests
     if (req.method === 'POST') {
       const body = await req.json();
 
       if (action === 'toggle-status') {
-        const { userId, isActive, reason } = body;
+        const { userId: targetUserId, isActive, reason } = body;
         
-        const { data, error } = await supabaseAdmin.rpc('admin_toggle_user_status', {
-          p_user_id: userId,
+        const { error } = await supabaseAdmin.rpc('admin_toggle_user_status', {
+          p_user_id: targetUserId,
           p_is_active: isActive,
           p_reason: reason
         });
@@ -206,10 +204,10 @@ serve(async (req) => {
       }
 
       if (action === 'set-role') {
-        const { userId, role, roleAction } = body;
+        const { userId: targetUserId, role, roleAction } = body;
         
-        const { data, error } = await supabaseAdmin.rpc('admin_set_user_role', {
-          p_user_id: userId,
+        const { error } = await supabaseAdmin.rpc('admin_set_user_role', {
+          p_user_id: targetUserId,
           p_role: role,
           p_action: roleAction || 'add'
         });
@@ -223,12 +221,12 @@ serve(async (req) => {
       }
 
       if (action === 'update-profile') {
-        const { userId, updates } = body;
+        const { userId: targetUserId, updates } = body;
         
         const { error } = await supabaseAdmin
           .from('profiles')
           .update(updates)
-          .eq('id', userId);
+          .eq('id', targetUserId);
 
         if (error) throw error;
 
@@ -236,7 +234,7 @@ serve(async (req) => {
         await supabaseAdmin.rpc('log_admin_action', {
           p_action_type: 'profile_update',
           p_action_description: 'Perfil atualizado pelo admin',
-          p_target_user_id: userId,
+          p_target_user_id: targetUserId,
           p_details: { updates }
         });
 
@@ -247,7 +245,7 @@ serve(async (req) => {
       }
 
       if (action === 'reset-password') {
-        const { userId, email } = body;
+        const { userId: targetUserId, email } = body;
         
         const { error } = await supabaseAdmin.auth.admin.generateLink({
           type: 'recovery',
@@ -260,7 +258,7 @@ serve(async (req) => {
         await supabaseAdmin.rpc('log_admin_action', {
           p_action_type: 'password_reset',
           p_action_description: 'Link de reset de senha gerado',
-          p_target_user_id: userId,
+          p_target_user_id: targetUserId,
           p_details: {}
         });
 
