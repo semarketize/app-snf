@@ -152,7 +152,7 @@ serve(async (req) => {
 
       let query = supabaseAdmin
         .from('profiles')
-        .select('*, user_credits(*), user_roles(*)', { count: 'exact' });
+        .select('*', { count: 'exact' });
 
       if (search) {
         query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%,nome_empresa.ilike.%${search}%`);
@@ -164,11 +164,31 @@ serve(async (req) => {
         query = query.eq('is_active', false);
       }
 
-      const { data: users, error, count } = await query
+      const { data: profiles, error, count } = await query
         .order('created_at', { ascending: false })
         .range(offset, offset + limit - 1);
 
       if (error) throw error;
+
+      // Fetch credits and roles separately for each user
+      const userIds = profiles?.map(p => p.id) || [];
+      
+      const { data: allCredits } = await supabaseAdmin
+        .from('user_credits')
+        .select('*')
+        .in('user_id', userIds);
+
+      const { data: allRoles } = await supabaseAdmin
+        .from('user_roles')
+        .select('*')
+        .in('user_id', userIds);
+
+      // Merge data
+      const users = profiles?.map(profile => ({
+        ...profile,
+        user_credits: allCredits?.filter(c => c.user_id === profile.id) || [],
+        user_roles: allRoles?.filter(r => r.user_id === profile.id) || []
+      })) || [];
 
       return new Response(
         JSON.stringify({ 
