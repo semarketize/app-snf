@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { Badge } from "@/components/ui/badge";
+import { AdminNotificationsPanel } from "./AdminNotificationsPanel";
 
 interface AdminHeaderProps {
   sidebarOpen: boolean;
@@ -71,6 +72,8 @@ export const AdminHeader = ({
         </div>
 
         <div className="flex items-center gap-2">
+          <AdminNotificationsPanel />
+          
           <Link to="/">
             <Button
               variant="outline"

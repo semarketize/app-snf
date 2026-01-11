@@ -1,9 +1,10 @@
 import { useEffect, useState, useMemo, memo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Target, Instagram, Video, BarChart3, GraduationCap, DollarSign, Users, Eye, Calendar as CalendarIcon, ExternalLink, ArrowRight } from "lucide-react";
+import { Target, Instagram, Video, BarChart3, GraduationCap, DollarSign, Users, Eye, Calendar as CalendarIcon, ExternalLink, ArrowRight, Shield } from "lucide-react";
 import { motion } from "framer-motion";
 import { GamificationWidget } from "@/components/GamificationWidget";
 import { ChatAssistant } from "@/components/ChatAssistant";
@@ -21,6 +22,7 @@ export default function Dashboard() {
   const {
     user
   } = useAuth();
+  const { isSuperAdmin } = useAdminAuth();
   const [kpis, setKpis] = useState({
     totalInvestido: 0,
     totalSeguidores: 0,
@@ -119,6 +121,34 @@ export default function Dashboard() {
     setIsDatePickerOpen(false);
   };
   return <div className="w-full max-w-7xl mx-auto px-0 sm:px-4">
+      {/* Super Admin Quick Access */}
+      {isSuperAdmin && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-4"
+        >
+          <Link to="/admin">
+            <Card className="bg-gradient-to-r from-red-950 to-red-900 border-red-800 hover:from-red-900 hover:to-red-800 transition-all cursor-pointer group">
+              <CardContent className="py-3 px-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-red-800/50">
+                      <Shield className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-white font-medium">Painel Super Admin</p>
+                      <p className="text-red-200 text-sm">Acesse o painel administrativo completo</p>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-5 h-5 text-white group-hover:translate-x-1 transition-transform" />
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        </motion.div>
+      )}
+
       {/* Welcome */}
       <div className="mb-4 sm:mb-6">
         <h1 className="font-bold text-3xl sm:text-4xl lg:text-5xl">Olá, {user?.user_metadata?.full_name || "Usuário"}! 👋</h1>
