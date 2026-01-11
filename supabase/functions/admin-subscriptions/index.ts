@@ -49,11 +49,11 @@ serve(async (req) => {
     }
 
     const url = new URL(req.url);
-    const path = url.pathname.split('/').filter(Boolean);
-    const action = path[path.length - 1];
+    const action = url.searchParams.get('action');
 
     if (req.method === 'GET') {
-      if (action === 'plans' || action === 'admin-subscriptions') {
+      // List subscription plans
+      if (action === 'plans') {
         // List all subscription plans
         const { data: plans, error } = await supabaseAdmin
           .from('subscription_plans')
@@ -71,12 +71,13 @@ serve(async (req) => {
               .eq('plan_id', plan.id)
               .eq('status', 'active');
 
-            return { ...plan, subscriberCount: count || 0 };
+            return { ...plan, subscribers_count: count || 0 };
           })
         );
 
+        // Return array directly for frontend compatibility
         return new Response(
-          JSON.stringify({ plans: plansWithCounts }),
+          JSON.stringify(plansWithCounts),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -114,7 +115,7 @@ serve(async (req) => {
               .eq('id', sub.user_id)
               .single();
 
-            return { ...sub, user: profile };
+            return { ...sub, user: profile, plan: sub.subscription_plans };
           })
         );
 
